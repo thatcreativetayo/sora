@@ -1,21 +1,28 @@
 import type { ReactNode } from 'react';
+import { Header } from '@/components/header';
 import { Nav } from '@/components/nav';
 
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[220px_1fr]">
-      <aside className="border-b border-neutral-200 bg-neutral-50 p-4 md:border-r md:border-b-0">
-        <p className="mb-4 px-3 font-semibold">Sora</p>
+      <aside className="hidden border-r border-line bg-sunken p-4 md:block">
+        <label className="mb-4 block text-sm font-semibold">
+          Sora
+          <select className="field" aria-label="Workspace">
+            <option>Sample workspace</option>
+          </select>
+        </label>
         <Nav />
       </aside>
-      <main className="min-w-0 px-5 py-8 md:px-10">
-        <div className="mx-auto max-w-5xl">
-          <p className="mb-6 text-sm text-neutral-500">
+      <div className="min-w-0">
+        <Header />
+        <main className="mx-auto max-w-5xl px-5 py-8 md:px-10">
+          <p className="mb-6 text-sm text-muted">
             Showing sample data. Nothing here is connected to live calls yet.
           </p>
           {children}
-        </div>
-      </main>
+        </main>
+      </div>
     </div>
   );
 }

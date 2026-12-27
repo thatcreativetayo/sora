@@ -15,7 +15,7 @@ export default async function SectionPage({ params }: { params: Promise<{ sectio
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-semibold tracking-tight">{data.title}</h1>
         {section === 'agents' && (
-          <Link href="/agents/new" className="btn">
+          <Link href="/agents/new" className="btn btn-primary">
             Create agent
           </Link>
         )}

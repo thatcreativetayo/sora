@@ -1,49 +1,99 @@
 'use client';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FocusEvent, type FormEvent } from 'react';
+import { TextField } from '@/components/ds/core';
+import { BusinessHours } from '@/components/ds/extras';
+import { Choice, Select, Textarea } from '@/components/ds/forms';
+import { Toast } from '@/components/ds/toast';
 
-const fields = [
-  ['name', 'Agent name', 'Front desk'],
-  ['purpose', 'Purpose', 'Answer enquiries and take booking requests'],
-  ['greeting', 'Greeting', 'Thanks for calling. How can I help?'],
-];
+const required: Record<string, string> = {
+  name: 'Enter a name, such as Front desk.',
+  greeting: 'Enter what the agent says first.',
+  instructions: 'Describe what the agent should do.',
+};
 
 export default function NewAgent() {
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [dirty, setDirty] = useState(false);
   const [message, setMessage] = useState('');
-  function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    try {
-      localStorage.setItem(
-        'sora:agent-draft',
-        JSON.stringify(Object.fromEntries(new FormData(event.currentTarget))),
+  const summary = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    addEventListener('beforeunload', warn);
+    return () => removeEventListener('beforeunload', warn);
+  }, [dirty]);
+  useEffect(() => {
+    if (Object.keys(errors).length > 1) summary.current?.focus();
+  }, [errors]);
+
+  const check = (name: string, value: string) => (value.trim() ? '' : (required[name] ?? ''));
+  function blur(e: FocusEvent<HTMLFormElement>) {
+    const { name, value } = e.target as unknown as HTMLInputElement;
+    if (required[name])
+      setErrors(({ [name]: _, ...rest }) =>
+        check(name, value) ? { ...rest, [name]: check(name, value) } : rest,
       );
+  }
+  function save(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const data = new FormData(e.currentTarget);
+    const found = Object.fromEntries(
+      Object.keys(required)
+        .map((n) => [n, check(n, String(data.get(n) ?? ''))])
+        .filter(([, m]) => m),
+    );
+    setErrors(found);
+    if (Object.keys(found).length) return;
+    try {
+      localStorage.setItem('sora:agent-draft', JSON.stringify(Object.fromEntries(data)));
+      setDirty(false);
       setMessage('Draft saved in this browser.');
     } catch {
       setMessage('Draft not saved. Allow browser storage and try again.');
     }
   }
   return (
-    <form onSubmit={save} className="max-w-xl space-y-5">
+    <form
+      noValidate
+      onSubmit={save}
+      onBlur={blur}
+      onChange={() => setDirty(true)}
+      className="max-w-xl space-y-6"
+    >
       <h1 className="text-2xl font-semibold tracking-tight">Create agent</h1>
-      {fields.map(([name, label, hint]) => (
-        <label key={name} className="block text-sm font-medium">
-          {label}
-          <input name={name} required placeholder={hint} className="field" />
-        </label>
-      ))}
-      <label className="block text-sm font-medium">
-        Instructions
-        <textarea
-          name="instructions"
-          rows={5}
-          required
-          className="field"
-          placeholder="What should the agent do, and when should it hand over to a person?"
-        />
-      </label>
-      <button className="btn">Save draft</button>
-      <p role="status" className="text-sm text-neutral-600">
-        {message}
-      </p>
+      {Object.keys(errors).length > 0 && (
+        <div ref={summary} tabIndex={-1} role="alert" className="panel border-2 border-ink text-sm">
+          {Object.entries(errors).map(([n, m]) => (
+            <a key={n} href={`#${n}`} className="block underline">
+              {m}
+            </a>
+          ))}
+        </div>
+      )}
+      <section className="panel space-y-4">
+        <h2 className="font-semibold">Identity</h2>
+        <TextField id="name" name="name" label="Agent name" error={errors.name} />
+        <TextField id="greeting" name="greeting" label="Greeting" error={errors.greeting} />
+        <Select name="language" label="Language" options={['English']} />
+      </section>
+      <section className="panel space-y-4">
+        <h2 className="font-semibold">Behaviour</h2>
+        <div id="instructions">
+          <Textarea
+            name="instructions"
+            label="Instructions"
+            aria-invalid={Boolean(errors.instructions)}
+          />
+          {errors.instructions && <p className="mt-1 text-sm">! {errors.instructions}</p>}
+        </div>
+        <Choice name="interruptions" label="Let callers interrupt" defaultChecked />
+      </section>
+      <section className="panel">
+        <BusinessHours />
+      </section>
+      <button className="btn btn-primary">Save draft</button>
+      <p className="text-sm text-muted">{dirty ? 'Unsaved changes' : ''}</p>
+      <Toast message={message} onClose={() => setMessage('')} />
     </form>
   );
 }

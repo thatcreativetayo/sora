@@ -7,10 +7,10 @@ export default function Home() {
       <h1 className="mt-8 text-5xl font-semibold tracking-tight sm:text-7xl">
         Your phone, answered at any hour.
       </h1>
-      <p className="mt-6 max-w-lg text-lg text-neutral-600">
+      <p className="mt-6 max-w-lg text-lg text-muted">
         Set up an AI agent that answers questions, takes down leads and passes callers to your team.
       </p>
-      <Link href="/overview" className="btn mt-10 self-start">
+      <Link href="/overview" className="btn btn-primary mt-10 self-start">
         View the dashboard
       </Link>
     </main>

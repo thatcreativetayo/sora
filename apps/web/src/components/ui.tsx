@@ -1,3 +1,6 @@
+'use client';
+import { useEffect, useState } from 'react';
+
 export function Table({
   columns,
   rows,
@@ -7,29 +10,69 @@ export function Table({
   rows: string[][];
   empty: string;
 }) {
+  const [query, setQuery] = useState('');
+  const [sort, setSort] = useState({ col: 0, dir: 1 });
+  useEffect(() => setQuery(new URLSearchParams(location.search).get('q') ?? ''), []);
+  function search(q: string) {
+    setQuery(q);
+    const url = new URL(location.href);
+    if (q) url.searchParams.set('q', q);
+    else url.searchParams.delete('q');
+    history.replaceState(null, '', url);
+  }
   if (!rows.length)
     return (
-      <p className="rounded-lg border border-dashed border-neutral-300 p-10 text-center text-sm text-neutral-600">
+      <p className="rounded-panel border border-dashed border-control p-10 text-center text-sm text-muted">
         {empty}
       </p>
     );
+  const shown = rows
+    .filter((r) => r.join(' ').toLowerCase().includes(query.toLowerCase()))
+    .sort((a, b) => sort.dir * a[sort.col]!.localeCompare(b[sort.col]!));
+  const hide = (i: number) => (i > 1 ? 'hidden lg:table-cell' : '');
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-left text-sm whitespace-nowrap">
-        <thead className="border-b border-neutral-300 text-neutral-500">
+    <div>
+      <div className="mb-2 flex items-center gap-3">
+        <input
+          type="search"
+          aria-label="Search this list"
+          placeholder="Search"
+          value={query}
+          onChange={(e) => search(e.target.value)}
+          className="field mt-0 max-w-64"
+        />
+        <p role="status" className="text-sm text-muted">
+          {shown.length} of {rows.length}
+        </p>
+      </div>
+      <table className="w-full text-left text-sm">
+        <thead className="border-b border-control text-muted">
           <tr>
-            {columns.map((c) => (
-              <th key={c} className="py-2.5 pr-6 font-medium">
-                {c}
+            {columns.map((c, i) => (
+              <th
+                key={c}
+                aria-sort={sort.col === i ? (sort.dir > 0 ? 'ascending' : 'descending') : undefined}
+                className={`pr-4 ${hide(i)}`}
+              >
+                <button
+                  type="button"
+                  className="min-h-11 font-medium"
+                  onClick={() => setSort({ col: i, dir: sort.col === i ? -sort.dir : 1 })}
+                >
+                  {c} {sort.col === i && <span aria-hidden>{sort.dir > 0 ? '↑' : '↓'}</span>}
+                </button>
               </th>
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-neutral-200">
-          {rows.map((row) => (
+        <tbody className="divide-y divide-line">
+          {shown.map((row) => (
             <tr key={row.join()}>
               {row.map((cell, i) => (
-                <td key={i} className={`py-3.5 pr-6 ${i ? 'text-neutral-600' : 'font-medium'}`}>
+                <td
+                  key={i}
+                  className={`py-3.5 pr-4 ${hide(i)} ${i ? 'text-muted' : 'font-medium'}`}
+                >
                   {cell}
                 </td>
               ))}
@@ -37,6 +80,14 @@ export function Table({
           ))}
         </tbody>
       </table>
+      {!shown.length && (
+        <p className="py-6 text-center text-sm">
+          No matches for “{query}”.{' '}
+          <button type="button" className="btn btn-quiet underline" onClick={() => search('')}>
+            Reset search
+          </button>
+        </p>
+      )}
     </div>
   );
 }
