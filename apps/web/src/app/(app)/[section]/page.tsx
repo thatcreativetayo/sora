@@ -1,6 +1,5 @@
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { buttonClass } from '@/components/ds/core';
+import { ButtonLink } from '@/components/ds/core';
 import { Table } from '@/components/ui';
 import { sections } from '@/lib/data';
 
@@ -16,9 +15,9 @@ export default async function SectionPage({ params }: { params: Promise<{ sectio
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-semibold tracking-tight text-ink">{data.title}</h1>
         {section === 'agents' && (
-          <Link href="/agents/new" className={buttonClass('primary')}>
+          <ButtonLink href="/agents/new" variant="primary">
             Create agent
-          </Link>
+          </ButtonLink>
         )}
       </div>
       <Table columns={data.columns} rows={data.rows} empty={data.empty} />

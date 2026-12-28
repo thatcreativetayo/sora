@@ -1,21 +1,12 @@
 import type { ReactNode } from 'react';
 import { Header } from '@/components/header';
-import { Nav } from '@/components/nav';
-import { fieldClass } from '@/components/ds/core';
+import { Sidebar } from '@/components/sidebar';
 
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-dvh p-3 md:grid md:grid-cols-[240px_1fr]">
-      <aside className="hidden p-4 md:block">
-        <label className="mb-4 block text-sm font-semibold text-ink">
-          Sora
-          <select className={fieldClass} aria-label="Workspace">
-            <option>Sample workspace</option>
-          </select>
-        </label>
-        <Nav />
-      </aside>
-      <div className="min-w-0 bg-white/2 rounded-2xl border border-white/3">
+    <div className="min-h-dvh p-3 md:grid md:grid-cols-[auto_1fr] md:gap-3">
+      <Sidebar />
+      <div className="min-w-0 bg-white/2 rounded-[20px] border border-white/1">
         <Header />
         <main className="mx-auto max-w-5xl px-5 py-8 md:px-10">
           <p className="mb-6 text-sm text-muted">

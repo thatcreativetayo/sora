@@ -10,6 +10,8 @@
     "lint": "prettier --check src package.json next.config.ts postcss.config.mjs tsconfig.json"
   },
   "dependencies": {
+    "@solar-icons/react": "^2.8.0",
+    "framer-motion": "^15.0.3",
     "next": "^15.5.3",
     "react": "^19.1.1",
     "react-dom": "^19.1.1"

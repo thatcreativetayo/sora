@@ -10,8 +10,11 @@
   --line: light-dark(rgb(0 0 0 / 0.03), rgb(255 255 255 / 0.03));
   --control: light-dark(rgb(0 0 0 / 0.03), rgb(255 255 255 / 0.03));
   --track: light-dark(#858585, #686868);
-  --brand: light-dark(#7789e6, #5266c7);
-  --brand-ink: light-dark(#7789e6, #5266c7);
+  --brand: #5266c7;
+  --brand-ink: #5266c7;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 :root[data-theme='light'] {

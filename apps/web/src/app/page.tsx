@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { ButtonLink } from '@/components/ds/core';
 
 export default function Home() {
   return (
@@ -10,9 +10,9 @@ export default function Home() {
       <p className="mt-6 max-w-lg text-lg text-muted">
         Set up an AI agent that answers questions, takes down leads and passes callers to your team.
       </p>
-      <Link href="/overview" className="btn btn-primary mt-10 self-start">
+      <ButtonLink href="/overview" className="mt-10 self-start">
         View the dashboard
-      </Link>
+      </ButtonLink>
     </main>
   );
 }

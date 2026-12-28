@@ -1,13 +1,8 @@
 'use client';
-import {
-  useEffect,
-  useId,
-  useState,
-  type InputHTMLAttributes,
-  type SelectHTMLAttributes,
-  type TextareaHTMLAttributes,
-} from 'react';
-import { buttonClass, fieldClass } from './core';
+import { useEffect, useId, useState, type InputHTMLAttributes } from 'react';
+import { AnimatePresence, motion, useReducedMotion, type HTMLMotionProps } from 'framer-motion';
+import { Button, fieldClass } from './core';
+import { FAST, SPRING_SOFT, useFinePointer } from '../motion';
 
 type Labelled = { label: string };
 
@@ -15,24 +10,42 @@ export function Select({
   label,
   options,
   ...p
-}: SelectHTMLAttributes<HTMLSelectElement> & Labelled & { options: string[] }) {
+}: Omit<HTMLMotionProps<'select'>, 'children'> & Labelled & { options: string[] }) {
+  const fine = useFinePointer();
   return (
     <label className="block text-sm font-medium text-ink">
       {label}
-      <select {...p} className={fieldClass}>
+      <motion.select
+        {...p}
+        className={fieldClass}
+        whileHover={fine && !p.disabled ? { y: -0.5 } : undefined}
+        whileFocus={{ y: -1 }}
+        transition={FAST}
+      >
         {options.map((o) => (
           <option key={o}>{o}</option>
         ))}
-      </select>
+      </motion.select>
     </label>
   );
 }
 
-export function Textarea({ label, ...p }: TextareaHTMLAttributes<HTMLTextAreaElement> & Labelled) {
+export function Textarea({
+  label,
+  ...p
+}: Omit<HTMLMotionProps<'textarea'>, 'children'> & Labelled) {
+  const fine = useFinePointer();
   return (
     <label className="block text-sm font-medium text-ink">
       {label}
-      <textarea rows={4} {...p} className={`${fieldClass} min-h-28 resize-y`} />
+      <motion.textarea
+        rows={4}
+        {...p}
+        className={`${fieldClass} min-h-28 resize-y`}
+        whileHover={fine && !p.disabled ? { y: -0.5 } : undefined}
+        whileFocus={{ y: -1 }}
+        transition={FAST}
+      />
     </label>
   );
 }
@@ -41,12 +54,20 @@ export function Combobox({
   label,
   options,
   ...p
-}: InputHTMLAttributes<HTMLInputElement> & Labelled & { options: string[] }) {
+}: Omit<HTMLMotionProps<'input'>, 'children'> & Labelled & { options: string[] }) {
   const id = useId();
+  const fine = useFinePointer();
   return (
     <label className="block text-sm font-medium text-ink">
       {label}
-      <input {...p} list={id} className={fieldClass} />
+      <motion.input
+        {...p}
+        list={id}
+        className={fieldClass}
+        whileHover={fine && !p.disabled ? { y: -0.5 } : undefined}
+        whileFocus={{ y: -1 }}
+        transition={FAST}
+      />
       <datalist id={id}>
         {options.map((o) => (
           <option key={o} value={o} />
@@ -61,16 +82,31 @@ export function Choice({
   type = 'checkbox',
   ...p
 }: InputHTMLAttributes<HTMLInputElement> & Labelled) {
+  const fine = useFinePointer();
   return (
-    <label className="flex min-h-11 items-center gap-2 text-sm text-ink">
-      <input {...p} type={type} className="size-4 accent-accent" />
+    <motion.label
+      initial="rest"
+      animate="rest"
+      whileHover={fine ? 'hover' : undefined}
+      whileTap="tap"
+      className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink"
+    >
+      <motion.span
+        variants={{ rest: { scale: 1 }, hover: { scale: 1.08 }, tap: { scale: 0.9 } }}
+        transition={SPRING_SOFT}
+        className="inline-flex"
+      >
+        <input {...p} type={type} className="size-4 accent-accent" />
+      </motion.span>
       {label}
-    </label>
+    </motion.label>
   );
 }
 
 export function Tabs({ tabs }: { tabs: { name: string; content: React.ReactNode }[] }) {
   const [active, set] = useState(0);
+  const reduce = useReducedMotion();
+  const fine = useFinePointer();
   useEffect(
     () =>
       set(
@@ -90,7 +126,7 @@ export function Tabs({ tabs }: { tabs: { name: string; content: React.ReactNode 
     <div>
       <div role="tablist" className="flex gap-4 overflow-x-auto border-b border-line">
         {tabs.map((t, i) => (
-          <button
+          <motion.button
             key={t.name}
             id={`${id}t${i}`}
             role="tab"
@@ -110,23 +146,36 @@ export function Tabs({ tabs }: { tabs: { name: string; content: React.ReactNode 
               setActive(next);
               document.getElementById(`${id}t${next}`)?.focus();
             }}
-            className={`min-h-11 border-b-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink/50 ${i === active ? 'border-accent/50 font-medium text-ink' : 'border-transparent text-muted'}`}
+            whileHover={fine ? { y: -1 } : undefined}
+            whileTap={{ scale: 0.97 }}
+            transition={SPRING_SOFT}
+            className={`relative min-h-11 cursor-pointer text-sm transition-colors duration-200 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink/50 ${i === active ? 'font-medium text-ink' : 'text-muted'}`}
           >
             {t.name}
-          </button>
+            {i === active && (
+              <motion.span
+                layoutId={`${id}-tab`}
+                transition={reduce ? { duration: 0 } : SPRING_SOFT}
+                className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-accent/50"
+              />
+            )}
+          </motion.button>
         ))}
       </div>
       {tabs.map((t, i) => (
-        <div
+        <motion.div
           key={t.name}
           id={`${id}p${i}`}
           role="tabpanel"
           aria-labelledby={`${id}t${i}`}
           hidden={i !== active}
+          initial={false}
+          animate={i === active ? { opacity: 1, y: 0 } : { opacity: 0, y: 4 }}
+          transition={FAST}
           className="pt-4"
         >
           {t.content}
-        </div>
+        </motion.div>
       ))}
     </div>
   );
@@ -137,23 +186,26 @@ export function Pagination({ total, size = 25 }: { total: number; size?: number 
   const end = Math.min(total, (page + 1) * size);
   return (
     <nav aria-label="Pagination" className="flex items-center gap-3 text-sm text-muted">
-      <button
-        type="button"
-        className={buttonClass('secondary')}
-        disabled={!page}
-        onClick={() => setPage(page - 1)}
-      >
+      <Button variant="secondary" disabled={!page} onClick={() => setPage(page - 1)}>
         Previous
-      </button>
-      {page * size + 1}–{end} of {total}
-      <button
-        type="button"
-        className={buttonClass('secondary')}
-        disabled={end >= total}
-        onClick={() => setPage(page + 1)}
-      >
+      </Button>
+      <span className="inline-grid overflow-hidden tabular-nums">
+        <AnimatePresence initial={false}>
+          <motion.span
+            key={page}
+            initial={{ opacity: 0, x: 6 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -6 }}
+            transition={FAST}
+            className="col-start-1 row-start-1 whitespace-nowrap"
+          >
+            {page * size + 1}–{end} of {total}
+          </motion.span>
+        </AnimatePresence>
+      </span>
+      <Button variant="secondary" disabled={end >= total} onClick={() => setPage(page + 1)}>
         Next
-      </button>
+      </Button>
     </nav>
   );
 }

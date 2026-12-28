@@ -1,6 +1,6 @@
 'use client';
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { TextLink } from './ds/core';
 import { Drawer, Menu } from './ds/overlays';
 import { Nav } from './nav';
 import { ThemeToggle } from './theme-toggle';
@@ -15,7 +15,10 @@ export function Header() {
         </Drawer>
       </div>
       <nav aria-label="Breadcrumb" className="mr-auto text-sm text-muted">
-        <Link href="/overview">Sample workspace</Link> /{' '}
+        <TextLink href="/overview" className="transition-colors hover:text-ink">
+          Sample workspace
+        </TextLink>{' '}
+        /{' '}
         <span aria-current="page" className="text-ink capitalize">
           {page}
         </span>

@@ -1,4 +1,7 @@
+'use client';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Badge, type Tone, panelClass } from './core';
+import { QUICK, SPRING_SOFT, useFinePointer } from '../motion';
 
 export function AgentCard({
   name,
@@ -9,14 +12,19 @@ export function AgentCard({
   purpose: string;
   status: 'Published' | 'Draft';
 }) {
+  const fine = useFinePointer();
   return (
-    <article className={panelClass}>
+    <motion.article
+      whileHover={fine ? { y: -2 } : undefined}
+      transition={SPRING_SOFT}
+      className={panelClass}
+    >
       <div className="flex items-center justify-between gap-3">
         <h3 className="font-semibold text-ink">{name}</h3>
         <Badge tone={status === 'Published' ? 'active' : 'idle'}>{status}</Badge>
       </div>
       <p className="mt-2 text-sm text-muted">{purpose}</p>
-    </article>
+    </motion.article>
   );
 }
 
@@ -48,18 +56,29 @@ export function Transcript({ turns }: { turns: { speaker: 'Agent' | 'Caller'; te
 }
 
 export function KnowledgeItem({ name, progress }: { name: string; progress: number }) {
+  const reduce = useReducedMotion();
+  const value = Math.min(100, Math.max(0, progress));
   return (
     <div className="text-sm">
       <div className="flex justify-between gap-3">
         <span className="font-medium text-ink">{name}</span>
         <span className="text-muted">{progress < 100 ? 'Processing' : 'Indexed'}</span>
       </div>
-      <progress
-        value={progress}
-        max={100}
+      <div
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={value}
         aria-label={`${name} indexing`}
-        className="mt-2 h-1.5 w-full appearance-none overflow-hidden rounded-full bg-sunken [&::-webkit-progress-bar]:rounded-full [&::-webkit-progress-bar]:bg-sunken [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-accent [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-accent"
-      />
+        className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-sunken"
+      >
+        <motion.span
+          className="block h-full origin-left rounded-full bg-accent"
+          initial={reduce ? false : { scaleX: 0 }}
+          animate={{ scaleX: value / 100 }}
+          transition={QUICK}
+        />
+      </div>
     </div>
   );
 }

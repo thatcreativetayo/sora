@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import localFont from 'next/font/local';
+import { MotionProvider } from '@/components/motion';
 import './globals.css';
 
 const onest = localFont({
@@ -27,7 +28,9 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
           }}
         />
       </head>
-      <body className="min-h-dvh bg-canvas font-sans text-ink antialiased">{children}</body>
+      <body className="min-h-dvh bg-canvas font-sans text-ink antialiased">
+        <MotionProvider>{children}</MotionProvider>
+      </body>
     </html>
   );
 }

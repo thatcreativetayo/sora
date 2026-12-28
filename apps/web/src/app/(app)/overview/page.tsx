@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { TextLink } from '@/components/ds/core';
 import { Table } from '@/components/ui';
 import { calls, sections } from '@/lib/data';
 
@@ -23,9 +23,9 @@ export default function Overview() {
       </dl>
       <div className="mt-10 mb-2 flex justify-between">
         <h2 className="font-semibold">Recent calls</h2>
-        <Link href="/calls" className="text-sm underline">
+        <TextLink href="/calls" className="text-sm underline underline-offset-4">
           All calls
-        </Link>
+        </TextLink>
       </div>
       <Table columns={sections.calls!.columns} rows={calls} empty={sections.calls!.empty} />
     </>

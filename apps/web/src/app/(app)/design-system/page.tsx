@@ -1,9 +1,9 @@
 'use client';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   Badge,
   Button,
-  buttonClass,
   EmptyState,
   panelClass,
   Skeleton,
@@ -13,6 +13,7 @@ import {
 import { AgentCard, CallOutcome, KnowledgeItem, Transcript } from '@/components/ds/product';
 import { Table } from '@/components/ui';
 import { Gallery } from '@/components/ds/gallery';
+import { QUICK, SPRING_SOFT, useFinePointer } from '@/components/motion';
 
 const colors = [
   'bg-canvas',
@@ -28,15 +29,30 @@ const colors = [
 
 export default function DesignSystem() {
   const dialog = useRef<HTMLDialogElement>(null);
+  const openRef = useRef(false);
+  const [open, setOpen] = useState(false);
+  const fine = useFinePointer();
+  openRef.current = open;
+
+  function showDialog() {
+    setOpen(true);
+    dialog.current?.showModal();
+  }
+
   return (
     <div className="space-y-10">
       <h1 className="text-2xl font-semibold tracking-tight text-ink">Design system</h1>
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {colors.map((c) => (
-          <div key={c} className="text-xs text-muted">
+          <motion.div
+            key={c}
+            whileHover={fine ? { y: -2 } : undefined}
+            transition={SPRING_SOFT}
+            className="text-xs text-muted"
+          >
             <div className={`mb-1 h-14 rounded-control border border-line ${c}`} />
             {c.slice(3)}
-          </div>
+          </motion.div>
         ))}
       </section>
       <section className="space-y-2 text-ink">
@@ -51,22 +67,38 @@ export default function DesignSystem() {
         <Button variant="quiet">Cancel</Button>
         <Button loading>Saving</Button>
         <Button disabled>Disabled</Button>
-        <Button variant="secondary" onClick={() => dialog.current?.showModal()}>
+        <Button variant="secondary" onClick={showDialog}>
           Open dialog
         </Button>
-        <dialog
+        <motion.dialog
           ref={dialog}
           aria-labelledby="dialog-title"
+          initial={false}
+          animate={open ? { opacity: 1, scale: 1, y: 0 } : { opacity: 0, scale: 0.96, y: 8 }}
+          transition={QUICK}
+          onAnimationComplete={() => {
+            if (!openRef.current && dialog.current?.open) dialog.current.close();
+          }}
+          onCancel={(e) => {
+            e.preventDefault();
+            setOpen(false);
+          }}
+          onClose={() => {
+            if (openRef.current) setOpen(false);
+          }}
+          onClick={(e) => {
+            if (e.target === dialog.current) setOpen(false);
+          }}
           className={`${panelClass} m-auto max-w-sm text-ink shadow-overlay backdrop:bg-black/40`}
         >
           <h2 id="dialog-title" className="font-semibold">
             Publish Front desk?
           </h2>
           <p className="my-3 text-sm text-muted">This is a preview. Nothing will be published.</p>
-          <form method="dialog">
-            <button className={buttonClass('secondary')}>Close</button>
-          </form>
-        </dialog>
+          <Button variant="secondary" onClick={() => setOpen(false)}>
+            Close
+          </Button>
+        </motion.dialog>
       </section>
       <section className="grid max-w-xl gap-4">
         <TextField label="Agent name" placeholder="Front desk" />
@@ -107,7 +139,7 @@ export default function DesignSystem() {
       </section>
       <Table
         columns={['Caller', 'Outcome']}
-        rows={[[ 'Sample caller', 'Lead captured' ]]}
+        rows={[['Sample caller', 'Lead captured']]}
         empty="No calls yet."
       />
       <EmptyState title="No numbers connected">Connect a number to receive calls.</EmptyState>
