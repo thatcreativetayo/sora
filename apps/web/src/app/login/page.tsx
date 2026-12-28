@@ -80,16 +80,27 @@ export default function LoginPage() {
             required
           />
           {error && (
-            <p role="alert" className="rounded-control border border-control bg-sunken p-3 text-sm text-ink">
+            <p
+              role="alert"
+              className="rounded-control border border-control bg-sunken p-3 text-sm text-ink"
+            >
               {error}
             </p>
           )}
-          <Button type="submit" loading={loading} disabled={!email.trim() || !password} className="w-full">
+          <Button
+            type="submit"
+            loading={loading}
+            disabled={!email.trim() || !password}
+            className="w-full"
+          >
             Sign in
           </Button>
         </form>
         <p className="mt-5 text-sm text-muted">
-          New to Sora? <TextLink href="/signup" className="text-ink underline underline-offset-4">Create an account</TextLink>
+          New to Sora?{' '}
+          <TextLink href="/signup" className="text-ink underline underline-offset-4">
+            Create an account
+          </TextLink>
         </p>
       </div>
     </main>
