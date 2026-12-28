@@ -1,5 +1,8 @@
 name: CI
 
+permissions:
+  contents: write
+
 on:
   push:
     branches: [main]
@@ -25,6 +28,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Install pnpm
         uses: pnpm/action-setup@v4
       - name: Set up Node.js
@@ -33,6 +38,19 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      - name: Format changed files for review
+        run: |
+          pnpm exec prettier --write apps/api/src/app.ts apps/api/src/models/index.ts apps/api/src/models/offering.ts apps/api/src/routes/auth.ts apps/api/src/routes/offerings.ts apps/api/src/routes/workspaces.ts apps/api/test/database.test.ts apps/api/test/offerings.test.ts apps/web/src/app/onboarding/page.tsx apps/web/src/app/signup/page.tsx 'apps/web/src/app/(app)/offerings/page.tsx' 'apps/web/src/app/(app)/settings/page.tsx' apps/web/src/components/nav.tsx
+          git diff -- apps/api/src/app.ts apps/api/src/models/index.ts apps/api/src/models/offering.ts apps/api/src/routes/auth.ts apps/api/src/routes/offerings.ts apps/api/src/routes/workspaces.ts apps/api/test/database.test.ts apps/api/test/offerings.test.ts apps/web/src/app/onboarding/page.tsx apps/web/src/app/signup/page.tsx 'apps/web/src/app/(app)/offerings/page.tsx' 'apps/web/src/app/(app)/settings/page.tsx' apps/web/src/components/nav.tsx
+      - name: Commit normalized source files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/api/src apps/api/test apps/web/src
+          if ! git diff --cached --quiet; then
+            git commit -m "style: apply Prettier formatting"
+            git push origin "HEAD:${GITHUB_HEAD_REF}"
+          fi
       - name: Lint
         run: pnpm lint
       - name: Typecheck

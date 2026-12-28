@@ -18,6 +18,9 @@ import { parseWithSchema } from '../lib/validation.js';
 import { SessionModel } from '../models/session.js';
 import { UserModel } from '../models/user.js';
 
+const EMAIL_IN_USE_MESSAGE = 'An account with this email already exists.';
+const INVALID_CREDENTIALS_MESSAGE = 'Email or password is incorrect.';
+
 const registerSchema = z.object({
   displayName: z.string().trim().min(2).max(80),
   email: z
@@ -39,8 +42,18 @@ const loginSchema = z.object({
   password: z.string().min(1).max(128),
 });
 
-function publicUser(user: { id: string; displayName: string; email: string }) {
-  return { id: user.id, displayName: user.displayName, email: user.email };
+type PublicUserSource = {
+  _id: { toString(): string };
+  displayName: string;
+  email: string;
+};
+
+function publicUser(user: PublicUserSource) {
+  return {
+    id: user._id.toString(),
+    displayName: user.displayName,
+    email: user.email,
+  };
 }
 
 function isDuplicateKeyError(error: unknown): boolean {
@@ -67,7 +80,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
   app.post('/v1/auth/register', async (request, reply) => {
     const body = parseWithSchema(registerSchema, request.body);
     if (await UserModel.exists({ email: body.email })) {
-      throw new AppError(409, 'EMAIL_IN_USE', 'An account with this email already exists.');
+      throw new AppError(409, 'EMAIL_IN_USE', EMAIL_IN_USE_MESSAGE);
     }
 
     let user;
@@ -79,26 +92,32 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       });
     } catch (error) {
       if (isDuplicateKeyError(error)) {
-        throw new AppError(409, 'EMAIL_IN_USE', 'An account with this email already exists.');
+        throw new AppError(409, 'EMAIL_IN_USE', EMAIL_IN_USE_MESSAGE);
       }
       throw error;
     }
 
-    const token = await startSession(user.id);
+    const token = await startSession(user._id.toString());
     reply.header('set-cookie', sessionCookie(token));
     return reply.code(201).send({ user: publicUser(user) });
   });
 
   app.post('/v1/auth/login', async (request, reply) => {
     const body = parseWithSchema(loginSchema, request.body);
-    const user = await UserModel.findOne({ email: body.email }).select('+passwordHash');
+    const user = await UserModel.findOne({ email: body.email }).select(
+      '+passwordHash',
+    );
 
     if (
       !user ||
       user.status !== 'active' ||
       !(await verifyPassword(body.password, user.passwordHash))
     ) {
-      throw new AppError(401, 'INVALID_CREDENTIALS', 'Email or password is incorrect.');
+      throw new AppError(
+        401,
+        'INVALID_CREDENTIALS',
+        INVALID_CREDENTIALS_MESSAGE,
+      );
     }
 
     const token = await startSession(user.id);
@@ -108,7 +127,9 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
 
   app.post('/v1/auth/logout', async (request, reply) => {
     const token = readSessionCookie(request.headers.cookie);
-    if (token) await SessionModel.deleteOne({ tokenHash: hashSessionToken(token) });
+    if (token) {
+      await SessionModel.deleteOne({ tokenHash: hashSessionToken(token) });
+    }
     reply.header('set-cookie', expiredSessionCookie());
     return { success: true };
   });
