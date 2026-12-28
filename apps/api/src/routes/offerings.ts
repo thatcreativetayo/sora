@@ -64,10 +64,7 @@ const offeringParams = z.object({
   offeringId: z.string().min(1),
 });
 
-async function authorize(
-  request: Parameters<typeof getCurrentUser>[0],
-  workspaceId: string,
-) {
+async function authorize(request: Parameters<typeof getCurrentUser>[0], workspaceId: string) {
   const user = await getCurrentUser(request);
   const access = await requireWorkspaceAccess(user.id, workspaceId);
   return { user, ...access };
@@ -75,11 +72,7 @@ async function authorize(
 
 function assertCanManage(role: string): void {
   if (!['owner', 'admin'].includes(role)) {
-    throw new AppError(
-      403,
-      'INSUFFICIENT_ROLE',
-      'Only workspace admins can manage offerings.',
-    );
+    throw new AppError(403, 'INSUFFICIENT_ROLE', 'Only workspace admins can manage offerings.');
   }
 }
 
@@ -107,63 +100,41 @@ export async function offeringRoutes(app: FastifyInstance): Promise<void> {
     return reply.code(201).send({ offering });
   });
 
-  app.patch(
-    '/v1/workspaces/:workspaceId/offerings/:offeringId',
-    async (request) => {
-      const params = parseWithSchema(offeringParams, request.params);
-      const { membership } = await authorize(request, params.workspaceId);
-      assertCanManage(membership.role);
-      if (!mongoose.isValidObjectId(params.offeringId)) {
-        throw new AppError(
-          404,
-          'OFFERING_NOT_FOUND',
-          'This offering is unavailable.',
-        );
-      }
+  app.patch('/v1/workspaces/:workspaceId/offerings/:offeringId', async (request) => {
+    const params = parseWithSchema(offeringParams, request.params);
+    const { membership } = await authorize(request, params.workspaceId);
+    assertCanManage(membership.role);
+    if (!mongoose.isValidObjectId(params.offeringId)) {
+      throw new AppError(404, 'OFFERING_NOT_FOUND', 'This offering is unavailable.');
+    }
 
-      const body = parseWithSchema(updateOfferingSchema, request.body);
-      const offering = await OfferingModel.findOneAndUpdate(
-        { _id: params.offeringId, workspaceId: params.workspaceId },
-        { $set: body },
-        { new: true, runValidators: true },
-      );
-      if (!offering) {
-        throw new AppError(
-          404,
-          'OFFERING_NOT_FOUND',
-          'This offering is unavailable.',
-        );
-      }
-      return { offering };
-    },
-  );
+    const body = parseWithSchema(updateOfferingSchema, request.body);
+    const offering = await OfferingModel.findOneAndUpdate(
+      { _id: params.offeringId, workspaceId: params.workspaceId },
+      { $set: body },
+      { new: true, runValidators: true },
+    );
+    if (!offering) {
+      throw new AppError(404, 'OFFERING_NOT_FOUND', 'This offering is unavailable.');
+    }
+    return { offering };
+  });
 
-  app.delete(
-    '/v1/workspaces/:workspaceId/offerings/:offeringId',
-    async (request, reply) => {
-      const params = parseWithSchema(offeringParams, request.params);
-      const { membership } = await authorize(request, params.workspaceId);
-      assertCanManage(membership.role);
-      if (!mongoose.isValidObjectId(params.offeringId)) {
-        throw new AppError(
-          404,
-          'OFFERING_NOT_FOUND',
-          'This offering is unavailable.',
-        );
-      }
+  app.delete('/v1/workspaces/:workspaceId/offerings/:offeringId', async (request, reply) => {
+    const params = parseWithSchema(offeringParams, request.params);
+    const { membership } = await authorize(request, params.workspaceId);
+    assertCanManage(membership.role);
+    if (!mongoose.isValidObjectId(params.offeringId)) {
+      throw new AppError(404, 'OFFERING_NOT_FOUND', 'This offering is unavailable.');
+    }
 
-      const result = await OfferingModel.deleteOne({
-        _id: params.offeringId,
-        workspaceId: params.workspaceId,
-      });
-      if (!result.deletedCount) {
-        throw new AppError(
-          404,
-          'OFFERING_NOT_FOUND',
-          'This offering is unavailable.',
-        );
-      }
-      return reply.code(204).send();
-    },
-  );
+    const result = await OfferingModel.deleteOne({
+      _id: params.offeringId,
+      workspaceId: params.workspaceId,
+    });
+    if (!result.deletedCount) {
+      throw new AppError(404, 'OFFERING_NOT_FOUND', 'This offering is unavailable.');
+    }
+    return reply.code(204).send();
+  });
 }

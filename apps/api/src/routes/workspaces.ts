@@ -60,12 +60,7 @@ function toWorkspace(workspace: {
 }
 
 function isDuplicateKeyError(error: unknown): boolean {
-  return (
-    typeof error === 'object' &&
-    error !== null &&
-    'code' in error &&
-    error.code === 11000
-  );
+  return typeof error === 'object' && error !== null && 'code' in error && error.code === 11000;
 }
 
 function createSlug(value: string): string {
@@ -93,9 +88,7 @@ export async function workspaceRoutes(app: FastifyInstance): Promise<void> {
           status: 'active',
         });
 
-        return workspace
-          ? { ...toWorkspace(workspace), role: membership.role }
-          : null;
+        return workspace ? { ...toWorkspace(workspace), role: membership.role } : null;
       }),
     );
 
@@ -112,11 +105,7 @@ export async function workspaceRoutes(app: FastifyInstance): Promise<void> {
       workspace = await WorkspaceModel.create({ ...body, slug });
     } catch (error) {
       if (isDuplicateKeyError(error)) {
-        throw new AppError(
-          409,
-          'WORKSPACE_SLUG_IN_USE',
-          'That workspace URL is already in use.',
-        );
+        throw new AppError(409, 'WORKSPACE_SLUG_IN_USE', 'That workspace URL is already in use.');
       }
       throw error;
     }
@@ -141,10 +130,7 @@ export async function workspaceRoutes(app: FastifyInstance): Promise<void> {
   app.get('/v1/workspaces/:workspaceId', async (request) => {
     const user = await getCurrentUser(request);
     const params = parseWithSchema(workspaceParams, request.params);
-    const { workspace, membership } = await requireWorkspaceAccess(
-      user.id,
-      params.workspaceId,
-    );
+    const { workspace, membership } = await requireWorkspaceAccess(user.id, params.workspaceId);
 
     return {
       workspace: { ...toWorkspace(workspace), role: membership.role },
@@ -154,10 +140,7 @@ export async function workspaceRoutes(app: FastifyInstance): Promise<void> {
   app.patch('/v1/workspaces/:workspaceId', async (request) => {
     const user = await getCurrentUser(request);
     const params = parseWithSchema(workspaceParams, request.params);
-    const { membership } = await requireWorkspaceAccess(
-      user.id,
-      params.workspaceId,
-    );
+    const { membership } = await requireWorkspaceAccess(user.id, params.workspaceId);
     if (!['owner', 'admin'].includes(membership.role)) {
       throw new AppError(
         403,
@@ -168,11 +151,7 @@ export async function workspaceRoutes(app: FastifyInstance): Promise<void> {
 
     const body = parseWithSchema(updateWorkspaceSchema, request.body);
     if (Object.keys(body).length === 0) {
-      throw new AppError(
-        400,
-        'EMPTY_UPDATE',
-        'Provide at least one setting to update.',
-      );
+      throw new AppError(400, 'EMPTY_UPDATE', 'Provide at least one setting to update.');
     }
 
     const workspace = await WorkspaceModel.findByIdAndUpdate(
@@ -181,11 +160,7 @@ export async function workspaceRoutes(app: FastifyInstance): Promise<void> {
       { new: true, runValidators: true },
     );
     if (!workspace) {
-      throw new AppError(
-        404,
-        'WORKSPACE_NOT_FOUND',
-        'This workspace is unavailable.',
-      );
+      throw new AppError(404, 'WORKSPACE_NOT_FOUND', 'This workspace is unavailable.');
     }
     return { workspace: { ...toWorkspace(workspace), role: membership.role } };
   });

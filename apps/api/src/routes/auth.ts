@@ -57,12 +57,7 @@ function publicUser(user: PublicUserSource) {
 }
 
 function isDuplicateKeyError(error: unknown): boolean {
-  return (
-    typeof error === 'object' &&
-    error !== null &&
-    'code' in error &&
-    error.code === 11000
-  );
+  return typeof error === 'object' && error !== null && 'code' in error && error.code === 11000;
 }
 
 async function startSession(userId: string): Promise<string> {
@@ -104,20 +99,14 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
 
   app.post('/v1/auth/login', async (request, reply) => {
     const body = parseWithSchema(loginSchema, request.body);
-    const user = await UserModel.findOne({ email: body.email }).select(
-      '+passwordHash',
-    );
+    const user = await UserModel.findOne({ email: body.email }).select('+passwordHash');
 
     if (
       !user ||
       user.status !== 'active' ||
       !(await verifyPassword(body.password, user.passwordHash))
     ) {
-      throw new AppError(
-        401,
-        'INVALID_CREDENTIALS',
-        INVALID_CREDENTIALS_MESSAGE,
-      );
+      throw new AppError(401, 'INVALID_CREDENTIALS', INVALID_CREDENTIALS_MESSAGE);
     }
 
     const token = await startSession(user.id);
