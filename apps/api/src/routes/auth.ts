@@ -71,7 +71,11 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
   app.post('/v1/auth/register', async (request, reply) => {
     const body = parseWithSchema(registerSchema, request.body);
     if (await UserModel.exists({ email: body.email })) {
-      throw new AppError(409, 'EMAIL_IN_USE', 'An account with this email already exists.');
+      throw new AppError(
+        409,
+        'EMAIL_IN_USE',
+        'An account with this email already exists.',
+      );
     }
 
     let user;
@@ -83,7 +87,11 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       });
     } catch (error) {
       if (isDuplicateKeyError(error)) {
-        throw new AppError(409, 'EMAIL_IN_USE', 'An account with this email already exists.');
+        throw new AppError(
+          409,
+          'EMAIL_IN_USE',
+          'An account with this email already exists.',
+        );
       }
       throw error;
     }
@@ -95,14 +103,20 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
 
   app.post('/v1/auth/login', async (request, reply) => {
     const body = parseWithSchema(loginSchema, request.body);
-    const user = await UserModel.findOne({ email: body.email }).select('+passwordHash');
+    const user = await UserModel.findOne({ email: body.email }).select(
+      '+passwordHash',
+    );
 
     if (
       !user ||
       user.status !== 'active' ||
       !(await verifyPassword(body.password, user.passwordHash))
     ) {
-      throw new AppError(401, 'INVALID_CREDENTIALS', 'Email or password is incorrect.');
+      throw new AppError(
+        401,
+        'INVALID_CREDENTIALS',
+        'Email or password is incorrect.',
+      );
     }
 
     const token = await startSession(user.id);
@@ -112,7 +126,9 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
 
   app.post('/v1/auth/logout', async (request, reply) => {
     const token = readSessionCookie(request.headers.cookie);
-    if (token) await SessionModel.deleteOne({ tokenHash: hashSessionToken(token) });
+    if (token) {
+      await SessionModel.deleteOne({ tokenHash: hashSessionToken(token) });
+    }
     reply.header('set-cookie', expiredSessionCookie());
     return { success: true };
   });
