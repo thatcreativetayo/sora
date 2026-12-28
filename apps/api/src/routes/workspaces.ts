@@ -36,18 +36,18 @@ const updateWorkspaceSchema = z.object({
 const workspaceParams = z.object({ workspaceId: z.string().min(1) });
 
 function toWorkspace(workspace: {
-  id: string;
+  _id: { toString(): string };
   name: string;
   slug: string;
   businessType: string;
   industry: string;
   timezone: string;
-  contactEmail?: string;
-  phone?: string;
-  address?: string;
+  contactEmail?: string | null;
+  phone?: string | null;
+  address?: string | null;
 }) {
   return {
-    id: workspace.id,
+    id: workspace._id.toString(),
     name: workspace.name,
     slug: workspace.slug,
     businessType: workspace.businessType,

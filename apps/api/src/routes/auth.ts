@@ -43,13 +43,17 @@ const loginSchema = z.object({
 });
 
 type PublicUserSource = {
-  id: string;
+  _id: { toString(): string };
   displayName: string;
   email: string;
 };
 
 function publicUser(user: PublicUserSource) {
-  return { id: user.id, displayName: user.displayName, email: user.email };
+  return {
+    id: user._id.toString(),
+    displayName: user.displayName,
+    email: user.email,
+  };
 }
 
 function isDuplicateKeyError(error: unknown): boolean {
@@ -93,7 +97,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       throw error;
     }
 
-    const token = await startSession(user.id);
+    const token = await startSession(user._id.toString());
     reply.header('set-cookie', sessionCookie(token));
     return reply.code(201).send({ user: publicUser(user) });
   });
