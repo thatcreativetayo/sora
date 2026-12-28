@@ -20,11 +20,6 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-      - name: Inspect Prettier output
-        run: |
-          pnpm exec prettier --write apps/api/test/database.test.ts apps/api/test/validation.test.ts
-          cat apps/api/test/database.test.ts
-          cat apps/api/test/validation.test.ts
       - name: Lint
         run: pnpm lint
       - name: Typecheck

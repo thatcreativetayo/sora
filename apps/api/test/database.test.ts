@@ -14,10 +14,7 @@ after(async () => {
 });
 
 test('database configuration fails with a clear message when the URI is missing', () => {
-  assert.throws(
-    () => getMongoUri(''),
-    /Missing required environment variable: MONGODB_URI/,
-  );
+  assert.throws(() => getMongoUri(''), /Missing required environment variable: MONGODB_URI/);
 });
 
 test('database reports disconnected before a connection is established', () => {

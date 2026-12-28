@@ -15,11 +15,7 @@ const invalidSignup = {
 };
 
 function isValidationError(error: unknown): boolean {
-  return (
-    error instanceof AppError &&
-    error.statusCode === 400 &&
-    error.code === 'VALIDATION_ERROR'
-  );
+  return error instanceof AppError && error.statusCode === 400 && error.code === 'VALIDATION_ERROR';
 }
 
 test('parseWithSchema returns validated and transformed input', () => {
@@ -35,8 +31,5 @@ test('parseWithSchema returns validated and transformed input', () => {
 });
 
 test('parseWithSchema throws a structured validation error', () => {
-  assert.throws(
-    () => parseWithSchema(signupSchema, invalidSignup),
-    isValidationError,
-  );
+  assert.throws(() => parseWithSchema(signupSchema, invalidSignup), isValidationError);
 });
