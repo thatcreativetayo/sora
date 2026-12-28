@@ -39,7 +39,11 @@ const loginSchema = z.object({
   password: z.string().min(1).max(128),
 });
 
-function publicUser(user: { id: string; displayName: string; email: string }) {
+function publicUser(user: {
+  id: string;
+  displayName: string;
+  email: string;
+}) {
   return { id: user.id, displayName: user.displayName, email: user.email };
 }
 
