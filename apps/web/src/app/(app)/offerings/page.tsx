@@ -22,8 +22,15 @@ type Offering = {
   }[];
 };
 
-type TierDraft = { name: string; price: string; capacity: string };
+type TierDraft = {
+  name: string;
+  price: string;
+  capacity: string;
+  features: string;
+  rules: string;
+};
 
+const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
 
 export default function OfferingsPage() {
@@ -39,6 +46,11 @@ export default function OfferingsPage() {
   const [capacity, setCapacity] = useState('');
   const [fulfillment, setFulfillment] = useState('delivery');
   const [tiers, setTiers] = useState<TierDraft[]>([]);
+  const [scheduleEnabled, setScheduleEnabled] = useState(false);
+  const [scheduleDay, setScheduleDay] = useState('Monday');
+  const [scheduleStart, setScheduleStart] = useState('09:00');
+  const [scheduleEnd, setScheduleEnd] = useState('17:00');
+  const [blackoutDates, setBlackoutDates] = useState('');
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -66,7 +78,10 @@ export default function OfferingsPage() {
   }, [load]);
 
   function addTier() {
-    setTiers((current) => [...current, { name: '', price: '', capacity: '' }]);
+    setTiers((current) => [
+      ...current,
+      { name: '', price: '', capacity: '', features: '', rules: '' },
+    ]);
   }
 
   function updateTier(index: number, field: keyof TierDraft, value: string) {
@@ -90,14 +105,38 @@ export default function OfferingsPage() {
         quantity: quantity ? Number(quantity) : undefined,
         capacity: capacity ? Number(capacity) : undefined,
         fulfillmentMethods: kind === 'product' ? [fulfillment] : [],
+        availability: scheduleEnabled
+          ? {
+              timezone: 'UTC',
+              windows: [
+                {
+                  day: days.indexOf(scheduleDay),
+                  start: scheduleStart,
+                  end: scheduleEnd,
+                },
+              ],
+              blackoutDates: blackoutDates
+                .split(',')
+                .map((date) => date.trim())
+                .filter(Boolean),
+            }
+          : undefined,
         tiers: tiers
           .filter((tier) => tier.name.trim())
           .map((tier) => ({
             name: tier.name,
             capacity: tier.capacity ? Number(tier.capacity) : undefined,
-            price: tier.price ? { amount: Number(tier.price), currency, unit: 'each' } : undefined,
-            features: [],
-            rules: [],
+            price: tier.price
+              ? { amount: Number(tier.price), currency, unit: 'each' }
+              : undefined,
+            features: tier.features
+              .split(',')
+              .map((feature) => feature.trim())
+              .filter(Boolean),
+            rules: tier.rules
+              .split(',')
+              .map((rule) => rule.trim())
+              .filter(Boolean),
           })),
       };
       const response = await fetch(`${apiUrl}/v1/workspaces/${workspaceId}/offerings`, {
@@ -116,6 +155,8 @@ export default function OfferingsPage() {
       setQuantity('');
       setCapacity('');
       setTiers([]);
+      setScheduleEnabled(false);
+      setBlackoutDates('');
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Could not save offering.');
     } finally {
@@ -130,7 +171,7 @@ export default function OfferingsPage() {
         <h1 className="mt-2 text-2xl font-semibold tracking-tight text-ink">Catalogue</h1>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
           Configure what customers can buy, reserve or request. Use products for stores, and
-          resources or services for hospitality. Tier names and rules are yours to define.
+          resources or services for hospitality. Tier names, features and rules are yours to define.
         </p>
       </div>
 
@@ -163,7 +204,7 @@ export default function OfferingsPage() {
               label="Category"
               value={category}
               onChange={(event) => setCategory(event.target.value)}
-              placeholder="e.g. rooms, tables, electronics"
+              placeholder="e.g. rooms, tables, electronics, transfers"
             />
             <Textarea
               label="Description"
@@ -211,13 +252,62 @@ export default function OfferingsPage() {
                 />
               )}
             </div>
+
+            <div className="space-y-3 border-t border-line pt-4">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-sm font-medium text-ink">
+                    {kind === 'product' ? 'Delivery / pickup schedule' : 'Availability schedule'}
+                  </h3>
+                  <p className="text-xs text-muted">
+                    Optional recurring window for fulfilment, bookings or services.
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => setScheduleEnabled((enabled) => !enabled)}
+                >
+                  {scheduleEnabled ? 'Remove schedule' : 'Add schedule'}
+                </Button>
+              </div>
+              {scheduleEnabled && (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Select
+                    label="Day"
+                    options={days}
+                    value={scheduleDay}
+                    onChange={(event) => setScheduleDay(event.target.value)}
+                  />
+                  <TextField
+                    label="Blackout dates (YYYY-MM-DD, comma-separated)"
+                    value={blackoutDates}
+                    onChange={(event) => setBlackoutDates(event.target.value)}
+                    placeholder="2027-01-01, 2027-12-25"
+                  />
+                  <TextField
+                    label="Available from"
+                    type="time"
+                    value={scheduleStart}
+                    onChange={(event) => setScheduleStart(event.target.value)}
+                  />
+                  <TextField
+                    label="Available until"
+                    type="time"
+                    value={scheduleEnd}
+                    onChange={(event) => setScheduleEnd(event.target.value)}
+                  />
+                </div>
+              )}
+            </div>
+
             {kind !== 'product' && (
               <div className="space-y-3 border-t border-line pt-4">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <h3 className="text-sm font-medium text-ink">Tiers</h3>
+                    <h3 className="text-sm font-medium text-ink">Custom tiers</h3>
                     <p className="text-xs text-muted">
-                      Optional categories with their own price and capacity.
+                      Set your own tier names, prices, capacities, features and rules.
                     </p>
                   </div>
                   <Button type="button" variant="secondary" onClick={addTier}>
@@ -225,29 +315,40 @@ export default function OfferingsPage() {
                   </Button>
                 </div>
                 {tiers.map((tier, index) => (
-                  <div
-                    key={index}
-                    className="grid gap-2 rounded-control bg-sunken p-3 sm:grid-cols-3"
-                  >
+                  <div key={index} className="space-y-3 rounded-control bg-sunken p-3">
+                    <div className="grid gap-2 sm:grid-cols-3">
+                      <TextField
+                        label="Tier name"
+                        value={tier.name}
+                        onChange={(event) => updateTier(index, 'name', event.target.value)}
+                        placeholder="e.g. Premium"
+                      />
+                      <TextField
+                        label="Price"
+                        type="number"
+                        min="0"
+                        value={tier.price}
+                        onChange={(event) => updateTier(index, 'price', event.target.value)}
+                      />
+                      <TextField
+                        label="Capacity"
+                        type="number"
+                        min="1"
+                        value={tier.capacity}
+                        onChange={(event) => updateTier(index, 'capacity', event.target.value)}
+                      />
+                    </div>
                     <TextField
-                      label="Tier name"
-                      value={tier.name}
-                      onChange={(event) => updateTier(index, 'name', event.target.value)}
-                      placeholder="e.g. Premium"
+                      label="Features (comma-separated)"
+                      value={tier.features}
+                      onChange={(event) => updateTier(index, 'features', event.target.value)}
+                      placeholder="Private lounge, Wi-Fi, priority service"
                     />
                     <TextField
-                      label="Price"
-                      type="number"
-                      min="0"
-                      value={tier.price}
-                      onChange={(event) => updateTier(index, 'price', event.target.value)}
-                    />
-                    <TextField
-                      label="Capacity"
-                      type="number"
-                      min="1"
-                      value={tier.capacity}
-                      onChange={(event) => updateTier(index, 'capacity', event.target.value)}
+                      label="Rules (comma-separated)"
+                      value={tier.rules}
+                      onChange={(event) => updateTier(index, 'rules', event.target.value)}
+                      placeholder="Maximum 2 guests, non-refundable"
                     />
                   </div>
                 ))}
