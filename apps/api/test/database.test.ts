@@ -35,7 +35,7 @@ test(
     try {
       const created = await WorkspaceModel.create({
         name: 'Day One Integration Test',
-        slug,
+        slug,\n        businessType: 'store',\n        industry: 'retail',
       });
 
       const stored = await WorkspaceModel.findById(created._id).lean();

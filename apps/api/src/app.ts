@@ -3,6 +3,7 @@ import cors from '@fastify/cors';
 import { env } from './config/env.js';
 import { authRoutes } from './routes/auth.js';
 import { healthRoutes } from './routes/health.js';
+import { offeringRoutes } from './routes/offerings.js';
 import { workspaceRoutes } from './routes/workspaces.js';
 
 export function buildApp() {
@@ -18,6 +19,7 @@ export function buildApp() {
   app.register(healthRoutes);
   app.register(authRoutes);
   app.register(workspaceRoutes);
+  app.register(offeringRoutes);
 
   app.setNotFoundHandler(async (_request, reply) =>
     reply.code(404).send({

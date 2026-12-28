@@ -24,6 +24,17 @@ const createWorkspaceSchema = z.object({
   address: z.string().trim().max(240).optional(),
 });
 
+const updateWorkspaceSchema = z.object({
+  name: z.string().trim().min(2).max(120).optional(),
+  industry: z.string().trim().min(2).max(80).optional(),
+  timezone: z.string().trim().min(1).max(64).optional(),
+  contactEmail: z.string().trim().email().max(254).nullable().optional(),
+  phone: z.string().trim().max(40).nullable().optional(),
+  address: z.string().trim().max(240).nullable().optional(),
+});
+
+const workspaceParams = z.object({ workspaceId: z.string().min(1) });
+
 function toWorkspace(workspace: {
   id: string;
   name: string;
@@ -98,13 +109,14 @@ export async function workspaceRoutes(app: FastifyInstance): Promise<void> {
 
     let workspace;
     try {
-      workspace = await WorkspaceModel.create({
-        ...body,
-        slug,
-      });
+      workspace = await WorkspaceModel.create({ ...body, slug });
     } catch (error) {
       if (isDuplicateKeyError(error)) {
-        throw new AppError(409, 'WORKSPACE_SLUG_IN_USE', 'That workspace URL is already in use.');
+        throw new AppError(
+          409,
+          'WORKSPACE_SLUG_IN_USE',
+          'That workspace URL is already in use.',
+        );
       }
       throw error;
     }
@@ -128,14 +140,38 @@ export async function workspaceRoutes(app: FastifyInstance): Promise<void> {
 
   app.get('/v1/workspaces/:workspaceId', async (request) => {
     const user = await getCurrentUser(request);
-    const params = parseWithSchema(
-      z.object({ workspaceId: z.string().min(1) }),
-      request.params,
+    const params = parseWithSchema(workspaceParams, request.params);
+    const { workspace, membership } = await requireWorkspaceAccess(
+      user.id,
+      params.workspaceId,
     );
-    const { workspace, membership } = await requireWorkspaceAccess(user.id, params.workspaceId);
 
     return {
       workspace: { ...toWorkspace(workspace), role: membership.role },
     };
+  });
+
+  app.patch('/v1/workspaces/:workspaceId', async (request) => {
+    const user = await getCurrentUser(request);
+    const params = parseWithSchema(workspaceParams, request.params);
+    const { membership } = await requireWorkspaceAccess(user.id, params.workspaceId);
+    if (!['owner', 'admin'].includes(membership.role)) {
+      throw new AppError(403, 'INSUFFICIENT_ROLE', 'Only workspace admins can update business settings.');
+    }
+
+    const body = parseWithSchema(updateWorkspaceSchema, request.body);
+    if (Object.keys(body).length === 0) {
+      throw new AppError(400, 'EMPTY_UPDATE', 'Provide at least one setting to update.');
+    }
+
+    const workspace = await WorkspaceModel.findByIdAndUpdate(
+      params.workspaceId,
+      { $set: body },
+      { new: true, runValidators: true },
+    );
+    if (!workspace) {
+      throw new AppError(404, 'WORKSPACE_NOT_FOUND', 'This workspace is unavailable.');
+    }
+    return { workspace: { ...toWorkspace(workspace), role: membership.role } };
   });
 }

@@ -1,10 +1,12 @@
 import { MembershipModel } from './membership.js';
+import { OfferingModel } from './offering.js';
 import { SessionModel } from './session.js';
 import { UserModel } from './user.js';
 import { WorkspaceModel } from './workspace.js';
 
-export { MembershipModel, SessionModel, UserModel, WorkspaceModel };
+export { MembershipModel, OfferingModel, SessionModel, UserModel, WorkspaceModel };
 export type { Membership } from './membership.js';
+export type { Offering } from './offering.js';
 export type { Session } from './session.js';
 export type { User } from './user.js';
 export type { Workspace } from './workspace.js';
@@ -20,5 +22,6 @@ export async function createModelIndexes(): Promise<void> {
     UserModel.createIndexes(),
     SessionModel.createIndexes(),
     MembershipModel.createIndexes(),
+    OfferingModel.createIndexes(),
   ]);
 }

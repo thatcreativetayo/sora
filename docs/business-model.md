@@ -59,3 +59,15 @@ A request is not a confirmed order, delivery, reservation, or appointment until 
 ## Keep the product lean
 
 Start with the shared primitives: workspace, membership, catalogue item, resource type, resource tier, availability, request, customer, and agent action. Add industry presets as configuration data. Avoid separate hotel, restaurant, airport, or retail modules unless a real workflow proves they need distinct behaviour.
+
+## Configurable offerings
+
+The first shared catalogue primitive is an **offering**. An offering belongs to a workspace and is one of:
+
+- `product`: something the business sells, optionally with stock quantity and delivery/pickup fulfilment.
+- `resource`: something customers can reserve, such as a room, table, lounge, parking space, or event area.
+- `service`: a bookable or requestable service, including airport assistance, transfers, or on-site support.
+
+Every offering can define its own category, description, price, availability windows, blackout dates, capacity, quantity, and arbitrary text attributes. Resources and services can define business-owned tiers with their own names, capacities, quantities, prices, features, and rules. Tier labels are never hardcoded by industry.
+
+The API treats an offering as a configurable record, not as proof of live availability. A reservation or order request must still be checked against current inventory, scheduling rules, or an external system before Sora confirms it.
