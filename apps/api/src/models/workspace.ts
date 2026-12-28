@@ -33,5 +33,4 @@ workspaceSchema.index({ status: 1, createdAt: -1 });
 
 export type Workspace = InferSchemaType<typeof workspaceSchema>;
 
-export const WorkspaceModel =
-  models.Workspace ?? model('Workspace', workspaceSchema);
+export const WorkspaceModel = models.Workspace ?? model('Workspace', workspaceSchema);

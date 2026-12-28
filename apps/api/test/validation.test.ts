@@ -24,9 +24,12 @@ test('parseWithSchema returns validated and transformed input', () => {
 test('parseWithSchema throws a structured validation error', () => {
   assert.throws(
     () => parseWithSchema(signupSchema, { email: 'not-an-email', displayName: '' }),
-    (error: unknown) =>
-      error instanceof AppError &&
-      error.statusCode === 400 &&
-      error.code === 'VALIDATION_ERROR',
+    (error: unknown) => {
+      return (
+        error instanceof AppError &&
+        error.statusCode === 400 &&
+        error.code === 'VALIDATION_ERROR'
+      );
+    },
   );
 });

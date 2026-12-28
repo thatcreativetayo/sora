@@ -26,7 +26,11 @@ test('database reports disconnected before a connection is established', () => {
 
 test(
   'MongoDB can create indexes and persist a workspace document',
-  { skip: !mongoUri ? 'Set MONGODB_TEST_URI to run the MongoDB integration test.' : false },
+  {
+    skip: !mongoUri
+      ? 'Set MONGODB_TEST_URI to run the MongoDB integration test.'
+      : false,
+  },
   async () => {
     await mongoose.connect(mongoUri!, { autoIndex: false });
     await createModelIndexes();
