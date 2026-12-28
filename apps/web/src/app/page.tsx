@@ -1,4 +1,4 @@
-import { ButtonLink } from '@/components/ds/core';
+import { ButtonLink, TextLink } from '@/components/ds/core';
 
 export default function Home() {
   return (
@@ -10,9 +10,12 @@ export default function Home() {
       <p className="mt-6 max-w-lg text-lg text-muted">
         Set up an AI agent that answers questions, takes down leads and passes callers to your team.
       </p>
-      <ButtonLink href="/onboarding" className="mt-10 self-start">
-        Set up your business
-      </ButtonLink>
+      <div className="mt-10 flex items-center gap-5">
+        <ButtonLink href="/signup">Set up your business</ButtonLink>
+        <TextLink href="/login" className="text-sm text-muted underline underline-offset-4">
+          Sign in
+        </TextLink>
+      </div>
     </main>
   );
 }
