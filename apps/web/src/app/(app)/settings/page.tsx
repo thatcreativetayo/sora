@@ -97,31 +97,79 @@ export default function Settings() {
       <section className="mt-10 max-w-2xl">
         <div className="mb-4">
           <h2 className="font-semibold text-ink">Business profile</h2>
-          <p className="mt-1 text-sm text-muted">Your business details and local operating context.</p>
+          <p className="mt-1 text-sm text-muted">
+            Your business details and local operating context.
+          </p>
         </div>
         {loading ? (
           <p className="text-sm text-muted">Loading business profile…</p>
         ) : !business ? (
           <EmptyState title="No business workspace selected">
-            <a href="/onboarding" className="underline underline-offset-4">Set up your business</a>
+            <a href="/onboarding" className="underline underline-offset-4">
+              Set up your business
+            </a>
           </EmptyState>
         ) : (
           <form onSubmit={saveBusiness} className={`${panelClass} space-y-4`}>
             <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
-              <span className="rounded-full bg-sunken px-2.5 py-1 capitalize">{business.businessType}</span>
+              <span className="rounded-full bg-sunken px-2.5 py-1 capitalize">
+                {business.businessType}
+              </span>
               <span>·</span>
               <span>{business.industry}</span>
             </div>
-            <TextField label="Business name" value={business.name} onChange={(event) => setBusiness({ ...business, name: event.target.value })} required />
-            <TextField label="Industry" value={business.industry} onChange={(event) => setBusiness({ ...business, industry: event.target.value })} required />
-            <TextField label="Timezone" value={business.timezone} onChange={(event) => setBusiness({ ...business, timezone: event.target.value })} required />
-            <TextField label="Contact email" type="email" value={business.contactEmail} onChange={(event) => setBusiness({ ...business, contactEmail: event.target.value })} />
-            <TextField label="Phone number" type="tel" value={business.phone} onChange={(event) => setBusiness({ ...business, phone: event.target.value })} />
-            <TextField label="Business address" value={business.address} onChange={(event) => setBusiness({ ...business, address: event.target.value })} />
-            {error && <p role="alert" className="rounded-control border border-control bg-sunken p-3 text-sm text-ink">{error}</p>}
-            {saved && <p role="status" className="text-sm text-muted">Business profile saved.</p>}
+            <TextField
+              label="Business name"
+              value={business.name}
+              onChange={(event) => setBusiness({ ...business, name: event.target.value })}
+              required
+            />
+            <TextField
+              label="Industry"
+              value={business.industry}
+              onChange={(event) => setBusiness({ ...business, industry: event.target.value })}
+              required
+            />
+            <TextField
+              label="Timezone"
+              value={business.timezone}
+              onChange={(event) => setBusiness({ ...business, timezone: event.target.value })}
+              required
+            />
+            <TextField
+              label="Contact email"
+              type="email"
+              value={business.contactEmail}
+              onChange={(event) => setBusiness({ ...business, contactEmail: event.target.value })}
+            />
+            <TextField
+              label="Phone number"
+              type="tel"
+              value={business.phone}
+              onChange={(event) => setBusiness({ ...business, phone: event.target.value })}
+            />
+            <TextField
+              label="Business address"
+              value={business.address}
+              onChange={(event) => setBusiness({ ...business, address: event.target.value })}
+            />
+            {error && (
+              <p
+                role="alert"
+                className="rounded-control border border-control bg-sunken p-3 text-sm text-ink"
+              >
+                {error}
+              </p>
+            )}
+            {saved && (
+              <p role="status" className="text-sm text-muted">
+                Business profile saved.
+              </p>
+            )}
             <div className="flex justify-end">
-              <Button type="submit" loading={saving}>Save changes</Button>
+              <Button type="submit" loading={saving}>
+                Save changes
+              </Button>
             </div>
           </form>
         )}

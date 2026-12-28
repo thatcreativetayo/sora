@@ -9,15 +9,7 @@ type BusinessType = 'store' | 'hospitality';
 
 const industries: Record<BusinessType, string[]> = {
   store: ['Retail', 'Grocery', 'Fashion', 'Electronics', 'Home goods', 'Other'],
-  hospitality: [
-    'Hotel',
-    'Restaurant',
-    'Airport',
-    'Event venue',
-    'Coworking',
-    'Travel',
-    'Other',
-  ],
+  hospitality: ['Hotel', 'Restaurant', 'Airport', 'Event venue', 'Coworking', 'Travel', 'Other'],
 };
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
@@ -64,18 +56,14 @@ export default function OnboardingPage() {
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(
-          result.error?.message ?? 'We could not create your workspace.',
-        );
+        throw new Error(result.error?.message ?? 'We could not create your workspace.');
       }
 
       window.localStorage.setItem('sora:workspace', result.workspace.id);
       router.replace('/overview');
     } catch (caught) {
       setError(
-        caught instanceof Error
-          ? caught.message
-          : 'Something went wrong. Please try again.',
+        caught instanceof Error ? caught.message : 'Something went wrong. Please try again.',
       );
     } finally {
       setLoading(false);
@@ -93,8 +81,8 @@ export default function OnboardingPage() {
           What kind of business are we setting up?
         </h1>
         <p className="mt-3 text-sm leading-6 text-muted">
-          Sora adapts its tools and call workflows to how your business operates. You can
-          configure the details later.
+          Sora adapts its tools and call workflows to how your business operates. You can configure
+          the details later.
         </p>
       </div>
 
@@ -105,9 +93,7 @@ export default function OnboardingPage() {
             aria-pressed={businessType === 'store'}
             onClick={() => chooseBusinessType('store')}
             className={`${panelClass} text-left transition-colors ${
-              businessType === 'store'
-                ? 'border-accent/50 bg-accent/5'
-                : 'hover:bg-sunken'
+              businessType === 'store' ? 'border-accent/50 bg-accent/5' : 'hover:bg-sunken'
             }`}
           >
             <span className="text-sm font-semibold text-ink">Store</span>
@@ -120,9 +106,7 @@ export default function OnboardingPage() {
             aria-pressed={businessType === 'hospitality'}
             onClick={() => chooseBusinessType('hospitality')}
             className={`${panelClass} text-left transition-colors ${
-              businessType === 'hospitality'
-                ? 'border-accent/50 bg-accent/5'
-                : 'hover:bg-sunken'
+              businessType === 'hospitality' ? 'border-accent/50 bg-accent/5' : 'hover:bg-sunken'
             }`}
           >
             <span className="text-sm font-semibold text-ink">Hospitality</span>
@@ -189,11 +173,7 @@ export default function OnboardingPage() {
           <p className="max-w-sm text-xs leading-5 text-muted">
             You can add products, resource tiers, availability and call-handling rules next.
           </p>
-          <Button
-            type="submit"
-            loading={loading}
-            disabled={!name.trim() || !timezone.trim()}
-          >
+          <Button type="submit" loading={loading} disabled={!name.trim() || !timezone.trim()}>
             Create workspace
           </Button>
         </div>

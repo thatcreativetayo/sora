@@ -87,11 +87,7 @@ export default function SignupPage() {
           <Button
             type="submit"
             loading={loading}
-            disabled={
-              !displayName.trim() ||
-              !email.trim() ||
-              password.length < 12
-            }
+            disabled={!displayName.trim() || !email.trim() || password.length < 12}
             className="w-full"
           >
             Create account
