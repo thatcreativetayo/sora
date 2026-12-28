@@ -1,0 +1,19 @@
+{
+  "name": "sora",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.0.0",
+  "engines": { "node": ">=22", "pnpm": ">=10" },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @sora/api --filter @sora/web dev",
+    "dev:api": "pnpm --filter @sora/api dev",
+    "dev:web": "pnpm --filter @sora/web dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "pnpm -r test"
+  },
+  "devDependencies": { "@types/node": "^22.18.0", "prettier": "^3.6.2", "typescript": "^5.9.2" }
+}

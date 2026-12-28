@@ -1,0 +1,26 @@
+import Fastify from 'fastify';
+import cors from '@fastify/cors';
+import { env } from './config/env.js';
+import { healthRoutes } from './routes/health.js';
+
+export function buildApp() {
+  const app = Fastify({
+    logger: { level: env.NODE_ENV === 'production' ? 'info' : 'debug', redact: ['req.headers.authorization', 'req.headers.cookie'] },
+    trustProxy: env.NODE_ENV === 'production',
+  });
+
+  app.register(cors, { origin: env.WEB_ORIGIN, credentials: true });
+  app.register(healthRoutes);
+  app.setNotFoundHandler(async (_request, reply) => reply.code(404).send({
+    error: { code: 'NOT_FOUND', message: 'The requested resource was not found.' },
+  }));
+  app.setErrorHandler((error, request, reply) => {
+    request.log.error({ err: error }, 'Request failed');
+    const status = error.statusCode ?? 500;
+    return reply.code(status).send({ error: {
+      code: error.code ?? 'INTERNAL_SERVER_ERROR',
+      message: env.NODE_ENV === 'production' && status >= 500 ? 'An unexpected error occurred.' : error.message,
+    } });
+  });
+  return app;
+}
