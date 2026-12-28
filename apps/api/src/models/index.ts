@@ -1,6 +1,10 @@
+import { SessionModel } from './session.js';
+import { UserModel } from './user.js';
 import { WorkspaceModel } from './workspace.js';
 
-export { WorkspaceModel };
+export { SessionModel, UserModel, WorkspaceModel };
+export type { Session } from './session.js';
+export type { User } from './user.js';
 export type { Workspace } from './workspace.js';
 
 /**
@@ -9,5 +13,9 @@ export type { Workspace } from './workspace.js';
  * relying on Mongoose's automatic background index management.
  */
 export async function createModelIndexes(): Promise<void> {
-  await WorkspaceModel.createIndexes();
+  await Promise.all([
+    WorkspaceModel.createIndexes(),
+    UserModel.createIndexes(),
+    SessionModel.createIndexes(),
+  ]);
 }
