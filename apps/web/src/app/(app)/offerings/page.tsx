@@ -126,9 +126,7 @@ export default function OfferingsPage() {
           .map((tier) => ({
             name: tier.name,
             capacity: tier.capacity ? Number(tier.capacity) : undefined,
-            price: tier.price
-              ? { amount: Number(tier.price), currency, unit: 'each' }
-              : undefined,
+            price: tier.price ? { amount: Number(tier.price), currency, unit: 'each' } : undefined,
             features: tier.features
               .split(',')
               .map((feature) => feature.trim())
