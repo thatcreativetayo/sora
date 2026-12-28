@@ -4,9 +4,9 @@ import { Sidebar } from '@/components/sidebar';
 
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-dvh p-3 md:grid md:grid-cols-[auto_1fr] md:gap-3">
+    <div className="h-dvh p-3 md:grid md:grid-cols-[auto_1fr] md:gap-3">
       <Sidebar />
-      <div className="min-w-0 bg-white/2 rounded-[20px] border border-white/1">
+      <div className="min-w-0 bg-surface rounded-[20px] h-full overflow-scroll border border-white/1">
         <Header />
         <main className="mx-auto max-w-5xl px-5 py-8 md:px-10">
           <p className="mb-6 text-sm text-muted">

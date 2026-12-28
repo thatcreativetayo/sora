@@ -181,7 +181,7 @@ export function Switch({
           type="checkbox"
           role="switch"
           {...props}
-          className="relative h-6 w-10 shrink-0 cursor-pointer appearance-none rounded-full bg-track transition-colors duration-200 before:absolute before:top-1 before:left-1 before:size-4 before:rounded-full before:bg-white before:transition-transform before:duration-200 before:ease-[cubic-bezier(0.23,1,0.32,1)] checked:bg-accent checked:before:translate-x-4 motion-reduce:transition-none motion-reduce:before:transition-none"
+          className="relative h-6 w-10 shrink-0 cursor-pointer appearance-none rounded-full bg-track transition-colors duration-200 before:absolute before:top-1 before:left-1 before:size-4 before:rounded-full before:bg-white before:transition-transform before:duration-200 before:ease-[cubic-bezier(0.23,1,0.32,1)] checked:bg-accent checked:before:translate-x-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink/50 motion-reduce:transition-none motion-reduce:before:transition-none"
         />
       </motion.span>
     </label>

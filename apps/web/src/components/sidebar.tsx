@@ -31,7 +31,7 @@ export function Sidebar() {
       initial={false}
       animate={{ width: collapsed ? WIDTH.collapsed : WIDTH.open }}
       transition={reduce ? { duration: 0 } : SPRING_SIDEBAR}
-      className="sticky top-3 hidden h-[calc(100dvh-1.5rem)] flex-col overflow-x-hidden overflow-y-auto rounded-[20px] border border-white/1 bg-surface py-4 md:flex"
+      className="sticky top-3 hidden h-[calc(100dvh-1.5rem)] shadow-2xl shadow-black/2 flex-col overflow-x-hidden overflow-y-auto rounded-[20px] border border-white/1 bg-surface py-4 md:flex"
     >
       <div className="mb-4 flex items-center justify-between px-3">
         <motion.div

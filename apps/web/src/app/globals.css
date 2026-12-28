@@ -2,8 +2,8 @@
 
 :root {
   color-scheme: light dark;
-  --canvas: light-dark(#fefefe, #0e0e0e);
-  --surface: light-dark(#f4f4f4, #141414);
+  --canvas: light-dark(#fafafa, #0e0e0e);
+  --surface: light-dark(#f0f0f0, #141414);
   --sunken: light-dark(#ebebeb, #1b1b1b);
   --ink: light-dark(#363636, #cccccc);
   --muted: light-dark(#686868, #8e8e8e);

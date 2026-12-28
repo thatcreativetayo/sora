@@ -5,7 +5,7 @@ import { MotionProvider } from '@/components/motion';
 import './globals.css';
 
 const onest = localFont({
-  src: './fonts/Onest-Variable.woff2',
+  src: './fonts/Satoshi-Regular.otf',
   weight: '100 900',
   style: 'normal',
   display: 'swap',
