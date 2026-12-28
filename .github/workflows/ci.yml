@@ -1,8 +1,5 @@
 name: CI
 
-permissions:
-  contents: write
-
 on:
   push:
     branches: [main]
@@ -38,17 +35,6 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-      - name: Format catalogue screen
-        run: pnpm exec prettier --write 'apps/web/src/app/(app)/offerings/page.tsx'
-      - name: Commit formatted catalogue screen
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add 'apps/web/src/app/(app)/offerings/page.tsx'
-          if ! git diff --cached --quiet; then
-            git commit -m "style(web): format catalogue screen"
-            git push origin "HEAD:${GITHUB_HEAD_REF}"
-          fi
       - name: Lint
         run: pnpm lint
       - name: Typecheck
