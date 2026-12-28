@@ -3,6 +3,8 @@ import cors from '@fastify/cors';
 import { env } from './config/env.js';
 import { authRoutes } from './routes/auth.js';
 import { healthRoutes } from './routes/health.js';
+import { offeringRoutes } from './routes/offerings.js';
+import { workspaceRoutes } from './routes/workspaces.js';
 
 export function buildApp() {
   const app = Fastify({
@@ -13,9 +15,14 @@ export function buildApp() {
     trustProxy: env.NODE_ENV === 'production',
   });
 
-  app.register(cors, { origin: env.WEB_ORIGIN, credentials: true });
+  app.register(cors, {
+    origin: env.WEB_ORIGIN,
+    credentials: true,
+  });
   app.register(healthRoutes);
   app.register(authRoutes);
+  app.register(workspaceRoutes);
+  app.register(offeringRoutes);
 
   app.setNotFoundHandler(async (_request, reply) =>
     reply.code(404).send({

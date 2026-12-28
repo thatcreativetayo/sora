@@ -13,4 +13,6 @@ const userSchema = new mongoose.Schema(
 userSchema.index({ email: 1 }, { unique: true });
 
 export type User = InferSchemaType<typeof userSchema>;
-export const UserModel = mongoose.models.User ?? mongoose.model('User', userSchema);
+export const UserModel =
+  (mongoose.models.User as mongoose.Model<User> | undefined) ??
+  mongoose.model<User>('User', userSchema);
