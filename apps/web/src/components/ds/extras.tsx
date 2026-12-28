@@ -24,7 +24,10 @@ export function Avatars({ names }: { names: string[] }) {
 
 export function Alert({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div role="status" className="rounded-control border border-control bg-sunken p-3 text-sm text-ink">
+    <div
+      role="status"
+      className="rounded-control border border-control bg-sunken p-3 text-sm text-ink"
+    >
       <p className="font-semibold">{title}</p>
       {children}
     </div>
@@ -54,7 +57,7 @@ export function BarChart({ title, data }: { title: string; data: [string, number
           <span className="w-10 text-muted">{label}</span>
           <span className="flex-1">
             <span
-              className="block h-3 rounded-sm bg-accent"
+              className="block h-3 rounded-full bg-accent"
               style={{ width: `${(v / max) * 100}%` }}
             />
           </span>
@@ -91,14 +94,14 @@ export function BusinessHours() {
               name={`${day}-opens`}
               aria-label={`${day} opens`}
               defaultValue={i < 5 ? '09:00' : ''}
-              className="mt-0 min-h-11 w-full rounded-control border border-control bg-surface px-3 py-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink"
+              className="mt-0 min-h-11 w-full rounded-control border border-control bg-surface px-3 py-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink/50"
             />
             <input
               type="time"
               name={`${day}-closes`}
               aria-label={`${day} closes`}
               defaultValue={i < 5 ? '17:00' : ''}
-              className="mt-0 min-h-11 w-full rounded-control border border-control bg-surface px-3 py-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink"
+              className="mt-0 min-h-11 w-full rounded-control border border-control bg-surface px-3 py-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink/50"
             />
           </div>
         ),

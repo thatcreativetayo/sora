@@ -57,7 +57,7 @@ export function Table({
               >
                 <button
                   type="button"
-                  className="min-h-11 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink"
+                  className="min-h-11 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink/50"
                   onClick={() => setSort({ col: i, dir: sort.col === i ? -sort.dir : 1 })}
                 >
                   {c} {sort.col === i && <span aria-hidden>{sort.dir > 0 ? '↑' : '↓'}</span>}

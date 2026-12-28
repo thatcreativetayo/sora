@@ -2,15 +2,16 @@
 
 :root {
   color-scheme: light dark;
-  --canvas: light-dark(#fafafb, #17171a);
-  --surface: light-dark(#ffffff, #1e1e22);
-  --sunken: light-dark(#f1f1f3, #27272c);
-  --ink: light-dark(#27272d, #e4e4e9);
-  --muted: light-dark(#62626c, #a5a5af);
-  --line: light-dark(#e4e4e8, #303036);
-  --control: light-dark(#8a8a94, #6e6e79);
-  --brand: light-dark(#7789E6, #5266C7);
-  --brand-ink: light-dark(#7789E6, #5266C7);
+  --canvas: light-dark(#fefefe, #0e0e0e);
+  --surface: light-dark(#f4f4f4, #141414);
+  --sunken: light-dark(#ebebeb, #1b1b1b);
+  --ink: light-dark(#363636, #cccccc);
+  --muted: light-dark(#686868, #8e8e8e);
+  --line: light-dark(rgb(0 0 0 / 0.03), rgb(255 255 255 / 0.03));
+  --control: light-dark(rgb(0 0 0 / 0.03), rgb(255 255 255 / 0.03));
+  --track: light-dark(#858585, #686868);
+  --brand: light-dark(#7789e6, #5266c7);
+  --brand-ink: light-dark(#7789e6, #5266c7);
 }
 
 :root[data-theme='light'] {
@@ -29,10 +30,11 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-control: var(--control);
+  --color-track: var(--track);
   --color-accent: var(--brand);
   --color-accent-ink: var(--brand-ink);
-  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
-  --radius-control: 0.375rem;
-  --radius-panel: 0.625rem;
+  --font-sans: var(--font-onest), system-ui, sans-serif;
+  --radius-control: 1.5rem;
+  --radius-panel: 1.75rem;
   --shadow-overlay: 0 12px 32px rgb(0 0 0 / 0.18);
 }

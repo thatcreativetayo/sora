@@ -110,7 +110,7 @@ export function Tabs({ tabs }: { tabs: { name: string; content: React.ReactNode 
               setActive(next);
               document.getElementById(`${id}t${next}`)?.focus();
             }}
-            className={`min-h-11 border-b-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink ${i === active ? 'border-accent font-medium text-ink' : 'border-transparent text-muted'}`}
+            className={`min-h-11 border-b-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink/50 ${i === active ? 'border-accent/50 font-medium text-ink' : 'border-transparent text-muted'}`}
           >
             {t.name}
           </button>

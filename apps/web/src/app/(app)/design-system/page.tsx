@@ -20,6 +20,7 @@ const colors = [
   'bg-sunken',
   'bg-line',
   'bg-control',
+  'bg-track',
   'bg-muted',
   'bg-ink',
   'bg-accent',

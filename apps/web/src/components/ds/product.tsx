@@ -58,7 +58,7 @@ export function KnowledgeItem({ name, progress }: { name: string; progress: numb
         value={progress}
         max={100}
         aria-label={`${name} indexing`}
-        className="mt-2 h-1.5 w-full accent-accent"
+        className="mt-2 h-1.5 w-full appearance-none overflow-hidden rounded-full bg-sunken [&::-webkit-progress-bar]:rounded-full [&::-webkit-progress-bar]:bg-sunken [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-accent [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-accent"
       />
     </div>
   );

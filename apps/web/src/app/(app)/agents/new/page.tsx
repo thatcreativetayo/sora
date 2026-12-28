@@ -66,7 +66,7 @@ export default function NewAgent() {
           ref={summary}
           tabIndex={-1}
           role="alert"
-          className={`${panelClass} border-2 border-ink text-sm`}
+          className={`${panelClass} border-2 border-ink/50 text-sm`}
         >
           {Object.entries(errors).map(([n, m]) => (
             <a key={n} href={`#${n}`} className="block underline">

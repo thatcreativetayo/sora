@@ -8,7 +8,7 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 const buttonBase =
-  'inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-control border px-4 text-sm font-medium transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink disabled:cursor-not-allowed disabled:opacity-50';
+  'inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-control border px-4 text-sm font-medium transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink/50 disabled:cursor-not-allowed disabled:opacity-50';
 
 const buttonVariants: Record<ButtonVariant, string> = {
   primary: 'border-transparent bg-accent text-white hover:brightness-95 active:brightness-90',
@@ -20,7 +20,7 @@ export const buttonClass = (variant: ButtonVariant = 'primary') =>
   `${buttonBase} ${buttonVariants[variant]}`;
 
 export const fieldClass =
-  'mt-1.5 min-h-11 w-full rounded-control border border-control bg-surface px-3 py-2 text-sm font-normal text-ink placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-2 aria-invalid:border-ink';
+  'mt-1.5 min-h-11 w-full rounded-control border border-control bg-surface px-3 py-2 text-sm font-normal text-ink placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-2 aria-invalid:border-ink/50';
 
 export const panelClass = 'rounded-panel border border-line bg-surface p-5';
 
@@ -87,7 +87,7 @@ export function Switch({
         type="checkbox"
         role="switch"
         {...props}
-        className="relative h-6 w-10 shrink-0 cursor-pointer appearance-none rounded-full bg-control transition-colors before:absolute before:top-1 before:left-1 before:size-4 before:rounded-full before:bg-white before:transition-transform checked:bg-accent checked:before:translate-x-4 motion-reduce:transition-none"
+        className="relative h-6 w-10 shrink-0 cursor-pointer appearance-none rounded-full bg-track transition-colors before:absolute before:top-1 before:left-1 before:size-4 before:rounded-full before:bg-white before:transition-transform checked:bg-accent checked:before:translate-x-4 motion-reduce:transition-none"
       />
     </label>
   );
