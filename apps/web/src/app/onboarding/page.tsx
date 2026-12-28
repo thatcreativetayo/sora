@@ -102,7 +102,11 @@ export default function OnboardingPage() {
             type="button"
             aria-pressed={businessType === 'store'}
             onClick={() => chooseBusinessType('store')}
-            className={`${panelClass} text-left transition-colors ${businessType === 'store' ? 'border-accent/50 bg-accent/5' : 'hover:bg-sunken'}`}
+            className={`${panelClass} text-left transition-colors ${
+              businessType === 'store'
+                ? 'border-accent/50 bg-accent/5'
+                : 'hover:bg-sunken'
+            }`}
           >
             <span className="text-sm font-semibold text-ink">Store</span>
             <span className="mt-2 block text-sm leading-5 text-muted">
@@ -113,7 +117,11 @@ export default function OnboardingPage() {
             type="button"
             aria-pressed={businessType === 'hospitality'}
             onClick={() => chooseBusinessType('hospitality')}
-            className={`${panelClass} text-left transition-colors ${businessType === 'hospitality' ? 'border-accent/50 bg-accent/5' : 'hover:bg-sunken'}`}
+            className={`${panelClass} text-left transition-colors ${
+              businessType === 'hospitality'
+                ? 'border-accent/50 bg-accent/5'
+                : 'hover:bg-sunken'
+            }`}
           >
             <span className="text-sm font-semibold text-ink">Hospitality</span>
             <span className="mt-2 block text-sm leading-5 text-muted">
@@ -167,7 +175,10 @@ export default function OnboardingPage() {
         </div>
 
         {error && (
-          <p role="alert" className="rounded-control border border-control bg-sunken p-3 text-sm text-ink">
+          <p
+            role="alert"
+            className="rounded-control border border-control bg-sunken p-3 text-sm text-ink"
+          >
             {error}
           </p>
         )}
@@ -176,7 +187,11 @@ export default function OnboardingPage() {
           <p className="max-w-sm text-xs leading-5 text-muted">
             You can add products, resource tiers, availability and call-handling rules next.
           </p>
-          <Button type="submit" loading={loading} disabled={!name.trim() || !timezone.trim()}>
+          <Button
+            type="submit"
+            loading={loading}
+            disabled={!name.trim() || !timezone.trim()}
+          >
             Create workspace
           </Button>
         </div>
