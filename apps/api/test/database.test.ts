@@ -14,10 +14,7 @@ after(async () => {
 });
 
 test('database configuration fails with a clear message when the URI is missing', () => {
-  assert.throws(
-    () => getMongoUri(''),
-    /Missing required environment variable: MONGODB_URI/,
-  );
+  assert.throws(() => getMongoUri(''), /Missing required environment variable: MONGODB_URI/);
 });
 
 test('database reports disconnected before a connection is established', () => {
@@ -26,7 +23,7 @@ test('database reports disconnected before a connection is established', () => {
 
 test(
   'MongoDB can create indexes and persist a workspace document',
-  { skip: !mongoUri ? 'Set MONGODB_TEST_URI to run the MongoDB integration test.' : false },
+  { skip: !mongoUri },
   async () => {
     await mongoose.connect(mongoUri!, { autoIndex: false });
     await createModelIndexes();
