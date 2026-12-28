@@ -9,8 +9,8 @@
   --muted: light-dark(#62626c, #a5a5af);
   --line: light-dark(#e4e4e8, #303036);
   --control: light-dark(#8a8a94, #6e6e79);
-  --brand: light-dark(#5a4bd1, #6c5cdc);
-  --brand-ink: light-dark(#5243c4, #aea4ff);
+  --brand: light-dark(#5266C7, #5266C7);
+  --brand-ink: light-dark(#5266C7, #5266C7);
 }
 
 :root[data-theme='light'] {
