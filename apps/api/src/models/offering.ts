@@ -59,10 +59,18 @@ const offeringSchema = new mongoose.Schema(
     capacity: { type: Number, min: 1 },
     quantity: { type: Number, min: 0 },
     fulfillmentMethods: {
-      type: [{ type: String, enum: ['delivery', 'pickup', 'onsite', 'remote'] }],
+      type: [
+        {
+          type: String,
+          enum: ['delivery', 'pickup', 'onsite', 'remote'],
+        },
+      ],
       default: [],
     },
-    availability: { type: availabilitySchema, default: () => ({}) },
+    availability: {
+      type: availabilitySchema,
+      default: () => ({}),
+    },
     attributes: {
       type: Map,
       of: String,
@@ -72,7 +80,12 @@ const offeringSchema = new mongoose.Schema(
   { timestamps: true, versionKey: false },
 );
 
-offeringSchema.index({ workspaceId: 1, kind: 1, active: 1, createdAt: -1 });
+offeringSchema.index({
+  workspaceId: 1,
+  kind: 1,
+  active: 1,
+  createdAt: -1,
+});
 offeringSchema.index({ workspaceId: 1, name: 1 });
 
 export type Offering = InferSchemaType<typeof offeringSchema>;

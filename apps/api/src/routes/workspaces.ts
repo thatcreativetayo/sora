@@ -154,14 +154,25 @@ export async function workspaceRoutes(app: FastifyInstance): Promise<void> {
   app.patch('/v1/workspaces/:workspaceId', async (request) => {
     const user = await getCurrentUser(request);
     const params = parseWithSchema(workspaceParams, request.params);
-    const { membership } = await requireWorkspaceAccess(user.id, params.workspaceId);
+    const { membership } = await requireWorkspaceAccess(
+      user.id,
+      params.workspaceId,
+    );
     if (!['owner', 'admin'].includes(membership.role)) {
-      throw new AppError(403, 'INSUFFICIENT_ROLE', 'Only workspace admins can update business settings.');
+      throw new AppError(
+        403,
+        'INSUFFICIENT_ROLE',
+        'Only workspace admins can update business settings.',
+      );
     }
 
     const body = parseWithSchema(updateWorkspaceSchema, request.body);
     if (Object.keys(body).length === 0) {
-      throw new AppError(400, 'EMPTY_UPDATE', 'Provide at least one setting to update.');
+      throw new AppError(
+        400,
+        'EMPTY_UPDATE',
+        'Provide at least one setting to update.',
+      );
     }
 
     const workspace = await WorkspaceModel.findByIdAndUpdate(
@@ -170,7 +181,11 @@ export async function workspaceRoutes(app: FastifyInstance): Promise<void> {
       { new: true, runValidators: true },
     );
     if (!workspace) {
-      throw new AppError(404, 'WORKSPACE_NOT_FOUND', 'This workspace is unavailable.');
+      throw new AppError(
+        404,
+        'WORKSPACE_NOT_FOUND',
+        'This workspace is unavailable.',
+      );
     }
     return { workspace: { ...toWorkspace(workspace), role: membership.role } };
   });

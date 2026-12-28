@@ -15,7 +15,10 @@ export function buildApp() {
     trustProxy: env.NODE_ENV === 'production',
   });
 
-  app.register(cors, { origin: env.WEB_ORIGIN, credentials: true });
+  app.register(cors, {
+    origin: env.WEB_ORIGIN,
+    credentials: true,
+  });
   app.register(healthRoutes);
   app.register(authRoutes);
   app.register(workspaceRoutes);
