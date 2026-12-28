@@ -16,7 +16,7 @@ const MotionLink = motion.create(Link);
 
 const links = [
   ['Overview', '/overview', WidgetIcon],
-  ['Agents', '/agents', CpuIcon],
+  ['Agents', '/agents', CpuIcon],\n  ['Catalogue', '/offerings', WidgetIcon],
   ['Calls', '/calls', PhoneCallingIcon],
   ['Knowledge', '/knowledge', Book2Icon],
   ['Customers', '/customers', UsersGroupRoundedIcon],
