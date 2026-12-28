@@ -21,6 +21,7 @@ jobs:
           --health-retries 10
     env:
       MONGODB_TEST_URI: mongodb://127.0.0.1:27017/sora_test
+      MONGODB_URI: mongodb://127.0.0.1:27017/sora_ci
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -40,3 +41,22 @@ jobs:
         run: pnpm test
       - name: Build
         run: pnpm build
+      - name: Smoke test application servers
+        run: |
+          pnpm --filter @sora/api start > /tmp/sora-api.log 2>&1 &
+          API_PID=$!
+          pnpm --filter @sora/web start > /tmp/sora-web.log 2>&1 &
+          WEB_PID=$!
+          trap 'kill "$API_PID" "$WEB_PID" 2>/dev/null || true' EXIT
+
+          curl --retry 30 --retry-connrefused --retry-delay 1 --fail --silent --show-error             http://127.0.0.1:4000/health/ready || {
+              cat /tmp/sora-api.log
+              cat /tmp/sora-web.log
+              exit 1
+            }
+
+          curl --retry 30 --retry-connrefused --retry-delay 1 --fail --silent --show-error             http://127.0.0.1:3000/ > /dev/null || {
+              cat /tmp/sora-api.log
+              cat /tmp/sora-web.log
+              exit 1
+            }
