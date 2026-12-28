@@ -15,7 +15,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         </label>
         <Nav />
       </aside>
-      <div className="min-w-0 bg-white/2 rounded-xl">
+      <div className="min-w-0 bg-white/2 rounded-2xl border border-white/3">
         <Header />
         <main className="mx-auto max-w-5xl px-5 py-8 md:px-10">
           <p className="mb-6 text-sm text-muted">
