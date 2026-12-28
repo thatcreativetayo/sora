@@ -88,7 +88,9 @@ export default function SignupPage() {
             type="submit"
             loading={loading}
             disabled={
-              !displayName.trim() ||\n              !email.trim() ||\n              password.length < 12
+              !displayName.trim() ||
+              !email.trim() ||
+              password.length < 12
             }
             className="w-full"
           >

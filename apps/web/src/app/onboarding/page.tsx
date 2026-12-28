@@ -64,7 +64,9 @@ export default function OnboardingPage() {
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(\n          result.error?.message ?? 'We could not create your workspace.',\n        );
+        throw new Error(
+          result.error?.message ?? 'We could not create your workspace.',
+        );
       }
 
       window.localStorage.setItem('sora:workspace', result.workspace.id);

@@ -100,14 +100,20 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
 
   app.post('/v1/auth/login', async (request, reply) => {
     const body = parseWithSchema(loginSchema, request.body);
-    const user = await UserModel.findOne({ email: body.email }).select(\n      '+passwordHash',\n    );
+    const user = await UserModel.findOne({ email: body.email }).select(
+      '+passwordHash',
+    );
 
     if (
       !user ||
       user.status !== 'active' ||
       !(await verifyPassword(body.password, user.passwordHash))
     ) {
-      throw new AppError(\n        401,\n        'INVALID_CREDENTIALS',\n        INVALID_CREDENTIALS_MESSAGE,\n      );
+      throw new AppError(
+        401,
+        'INVALID_CREDENTIALS',
+        INVALID_CREDENTIALS_MESSAGE,
+      );
     }
 
     const token = await startSession(user.id);
