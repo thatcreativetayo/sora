@@ -10,8 +10,8 @@ export default function Home() {
       <p className="mt-6 max-w-lg text-lg text-muted">
         Set up an AI agent that answers questions, takes down leads and passes callers to your team.
       </p>
-      <ButtonLink href="/overview" className="mt-10 self-start">
-        View the dashboard
+      <ButtonLink href="/onboarding" className="mt-10 self-start">
+        Set up your business
       </ButtonLink>
     </main>
   );
