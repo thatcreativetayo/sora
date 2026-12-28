@@ -10,9 +10,9 @@ export function getMongoUri(uri = env.MONGODB_URI): string {
   return uri;
 }
 
-export async function connectDatabase(): Promise<void> {
+export async function connectDatabase(uri = env.MONGODB_URI): Promise<void> {
   try {
-    await mongoose.connect(getMongoUri(), {
+    await mongoose.connect(getMongoUri(uri), {
       autoIndex: false,
       serverSelectionTimeoutMS: 5_000,
     });
