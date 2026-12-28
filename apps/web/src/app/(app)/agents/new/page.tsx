@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState, type FocusEvent, type FormEvent } from 'react';
-import { TextField } from '@/components/ds/core';
+import { buttonClass, panelClass, TextField } from '@/components/ds/core';
 import { BusinessHours } from '@/components/ds/extras';
 import { Choice, Select, Textarea } from '@/components/ds/forms';
 import { Toast } from '@/components/ds/toast';
@@ -60,9 +60,14 @@ export default function NewAgent() {
       onChange={() => setDirty(true)}
       className="max-w-xl space-y-6"
     >
-      <h1 className="text-2xl font-semibold tracking-tight">Create agent</h1>
+      <h1 className="text-2xl font-semibold tracking-tight text-ink">Create agent</h1>
       {Object.keys(errors).length > 0 && (
-        <div ref={summary} tabIndex={-1} role="alert" className="panel border-2 border-ink text-sm">
+        <div
+          ref={summary}
+          tabIndex={-1}
+          role="alert"
+          className={`${panelClass} border-2 border-ink text-sm`}
+        >
           {Object.entries(errors).map(([n, m]) => (
             <a key={n} href={`#${n}`} className="block underline">
               {m}
@@ -70,28 +75,28 @@ export default function NewAgent() {
           ))}
         </div>
       )}
-      <section className="panel space-y-4">
-        <h2 className="font-semibold">Identity</h2>
+      <section className={`${panelClass} space-y-4`}>
+        <h2 className="font-semibold text-ink">Identity</h2>
         <TextField id="name" name="name" label="Agent name" error={errors.name} />
         <TextField id="greeting" name="greeting" label="Greeting" error={errors.greeting} />
         <Select name="language" label="Language" options={['English']} />
       </section>
-      <section className="panel space-y-4">
-        <h2 className="font-semibold">Behaviour</h2>
+      <section className={`${panelClass} space-y-4`}>
+        <h2 className="font-semibold text-ink">Behaviour</h2>
         <div id="instructions">
           <Textarea
             name="instructions"
             label="Instructions"
             aria-invalid={Boolean(errors.instructions)}
           />
-          {errors.instructions && <p className="mt-1 text-sm">! {errors.instructions}</p>}
+          {errors.instructions && <p className="mt-1 text-sm text-ink">! {errors.instructions}</p>}
         </div>
         <Choice name="interruptions" label="Let callers interrupt" defaultChecked />
       </section>
-      <section className="panel">
+      <section className={panelClass}>
         <BusinessHours />
       </section>
-      <button className="btn btn-primary">Save draft</button>
+      <button className={buttonClass('primary')}>Save draft</button>
       <p className="text-sm text-muted">{dirty ? 'Unsaved changes' : ''}</p>
       <Toast message={message} onClose={() => setMessage('')} />
     </form>

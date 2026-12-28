@@ -1,14 +1,15 @@
 import type { ReactNode } from 'react';
 import { Header } from '@/components/header';
 import { Nav } from '@/components/nav';
+import { fieldClass } from '@/components/ds/core';
 
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[220px_1fr]">
       <aside className="hidden border-r border-line bg-sunken p-4 md:block">
-        <label className="mb-4 block text-sm font-semibold">
+        <label className="mb-4 block text-sm font-semibold text-ink">
           Sora
-          <select className="field" aria-label="Workspace">
+          <select className={fieldClass} aria-label="Workspace">
             <option>Sample workspace</option>
           </select>
         </label>
