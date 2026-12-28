@@ -67,4 +67,5 @@ workspaceSchema.index({ status: 1, createdAt: -1 });
 export type Workspace = InferSchemaType<typeof workspaceSchema>;
 
 export const WorkspaceModel =
-  mongoose.models.Workspace ?? mongoose.model('Workspace', workspaceSchema);
+  (mongoose.models.Workspace as mongoose.Model<Workspace> | undefined) ??
+  mongoose.model<Workspace>('Workspace', workspaceSchema);

@@ -33,4 +33,5 @@ membershipSchema.index({ workspaceId: 1, role: 1, status: 1 });
 
 export type Membership = InferSchemaType<typeof membershipSchema>;
 export const MembershipModel =
-  mongoose.models.Membership ?? mongoose.model('Membership', membershipSchema);
+  (mongoose.models.Membership as mongoose.Model<Membership> | undefined) ??
+  mongoose.model<Membership>('Membership', membershipSchema);
