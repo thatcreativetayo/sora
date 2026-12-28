@@ -20,7 +20,16 @@ export async function hashPassword(password: string): Promise<string> {
 
 export async function verifyPassword(password: string, encoded: string): Promise<boolean> {
   const [algorithm, n, r, p, saltValue, keyValue] = encoded.split('$');
-  if (algorithm !== 'scrypt' || !n || !r || !p || !saltValue || !keyValue) return false;
+  if (
+    algorithm !== 'scrypt' ||
+    n !== String(SCRYPT_OPTIONS.N) ||
+    r !== String(SCRYPT_OPTIONS.r) ||
+    p !== String(SCRYPT_OPTIONS.p) ||
+    !saltValue ||
+    !keyValue
+  ) {
+    return false;
+  }
 
   const salt = Buffer.from(saltValue, 'base64url');
   const expected = Buffer.from(keyValue, 'base64url');
