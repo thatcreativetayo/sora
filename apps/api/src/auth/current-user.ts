@@ -20,7 +20,9 @@ export async function getCurrentUser(request: FastifyRequest): Promise<CurrentUs
     expiresAt: { $gt: new Date() },
   }).select('+tokenHash');
 
-  if (!session) throw new AppError(401, 'UNAUTHENTICATED', 'Your session has expired. Sign in again.');
+  if (!session) {
+    throw new AppError(401, 'UNAUTHENTICATED', 'Your session has expired. Sign in again.');
+  }
 
   const user = await UserModel.findById(session.userId);
   if (!user || user.status !== 'active') {
