@@ -2,6 +2,7 @@
   "name": "sora",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "packageManager": "pnpm@10.0.0",
   "engines": { "node": ">=22", "pnpm": ">=10" },
   "scripts": {

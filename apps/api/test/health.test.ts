@@ -19,5 +19,20 @@ test('GET /health/ready is unavailable until MongoDB is connected', async () => 
   const response = await app.inject({ method: 'GET', url: '/health/ready' });
 
   assert.equal(response.statusCode, 503);
-  assert.equal(response.json().status, 'not_ready');
+  assert.deepEqual(response.json(), {
+    status: 'not_ready',
+    checks: { database: 'disconnected' },
+  });
+});
+
+test('unknown routes use the shared API error envelope', async () => {
+  const response = await app.inject({ method: 'GET', url: '/does-not-exist' });
+
+  assert.equal(response.statusCode, 404);
+  assert.deepEqual(response.json(), {
+    error: {
+      code: 'NOT_FOUND',
+      message: 'The requested resource was not found.',
+    },
+  });
 });
