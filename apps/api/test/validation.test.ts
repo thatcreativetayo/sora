@@ -9,6 +9,19 @@ const signupSchema = z.object({
   displayName: z.string().trim().min(1),
 });
 
+const invalidSignup = {
+  email: 'not-an-email',
+  displayName: '',
+};
+
+function isValidationError(error: unknown): boolean {
+  return (
+    error instanceof AppError &&
+    error.statusCode === 400 &&
+    error.code === 'VALIDATION_ERROR'
+  );
+}
+
 test('parseWithSchema returns validated and transformed input', () => {
   const result = parseWithSchema(signupSchema, {
     email: 'tayo@example.com',
@@ -23,13 +36,7 @@ test('parseWithSchema returns validated and transformed input', () => {
 
 test('parseWithSchema throws a structured validation error', () => {
   assert.throws(
-    () => parseWithSchema(signupSchema, { email: 'not-an-email', displayName: '' }),
-    (error: unknown) => {
-      return (
-        error instanceof AppError &&
-        error.statusCode === 400 &&
-        error.code === 'VALIDATION_ERROR'
-      );
-    },
+    () => parseWithSchema(signupSchema, invalidSignup),
+    isValidationError,
   );
 });
