@@ -7,6 +7,7 @@ import {
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from 'react';
+import { buttonClass, fieldClass } from './core';
 
 type Labelled = { label: string };
 
@@ -16,9 +17,9 @@ export function Select({
   ...p
 }: SelectHTMLAttributes<HTMLSelectElement> & Labelled & { options: string[] }) {
   return (
-    <label className="block text-sm font-medium">
+    <label className="block text-sm font-medium text-ink">
       {label}
-      <select {...p} className="field">
+      <select {...p} className={fieldClass}>
         {options.map((o) => (
           <option key={o}>{o}</option>
         ))}
@@ -29,9 +30,9 @@ export function Select({
 
 export function Textarea({ label, ...p }: TextareaHTMLAttributes<HTMLTextAreaElement> & Labelled) {
   return (
-    <label className="block text-sm font-medium">
+    <label className="block text-sm font-medium text-ink">
       {label}
-      <textarea rows={4} {...p} className="field" />
+      <textarea rows={4} {...p} className={`${fieldClass} min-h-28 resize-y`} />
     </label>
   );
 }
@@ -43,9 +44,9 @@ export function Combobox({
 }: InputHTMLAttributes<HTMLInputElement> & Labelled & { options: string[] }) {
   const id = useId();
   return (
-    <label className="block text-sm font-medium">
+    <label className="block text-sm font-medium text-ink">
       {label}
-      <input {...p} list={id} className="field" />
+      <input {...p} list={id} className={fieldClass} />
       <datalist id={id}>
         {options.map((o) => (
           <option key={o} value={o} />
@@ -61,7 +62,7 @@ export function Choice({
   ...p
 }: InputHTMLAttributes<HTMLInputElement> & Labelled) {
   return (
-    <label className="flex min-h-11 items-center gap-2 text-sm">
+    <label className="flex min-h-11 items-center gap-2 text-sm text-ink">
       <input {...p} type={type} className="size-4 accent-accent" />
       {label}
     </label>
@@ -109,7 +110,7 @@ export function Tabs({ tabs }: { tabs: { name: string; content: React.ReactNode 
               setActive(next);
               document.getElementById(`${id}t${next}`)?.focus();
             }}
-            className={`min-h-11 border-b-2 text-sm ${i === active ? 'border-accent font-medium' : 'border-transparent text-muted'}`}
+            className={`min-h-11 border-b-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink ${i === active ? 'border-accent font-medium text-ink' : 'border-transparent text-muted'}`}
           >
             {t.name}
           </button>
@@ -138,7 +139,7 @@ export function Pagination({ total, size = 25 }: { total: number; size?: number 
     <nav aria-label="Pagination" className="flex items-center gap-3 text-sm text-muted">
       <button
         type="button"
-        className="btn btn-secondary"
+        className={buttonClass('secondary')}
         disabled={!page}
         onClick={() => setPage(page - 1)}
       >
@@ -147,7 +148,7 @@ export function Pagination({ total, size = 25 }: { total: number; size?: number 
       {page * size + 1}–{end} of {total}
       <button
         type="button"
-        className="btn btn-secondary"
+        className={buttonClass('secondary')}
         disabled={end >= total}
         onClick={() => setPage(page + 1)}
       >

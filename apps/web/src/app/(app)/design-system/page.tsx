@@ -1,6 +1,15 @@
 'use client';
 import { useRef } from 'react';
-import { Badge, Button, EmptyState, Skeleton, Switch, TextField } from '@/components/ds/core';
+import {
+  Badge,
+  Button,
+  buttonClass,
+  EmptyState,
+  panelClass,
+  Skeleton,
+  Switch,
+  TextField,
+} from '@/components/ds/core';
 import { AgentCard, CallOutcome, KnowledgeItem, Transcript } from '@/components/ds/product';
 import { Table } from '@/components/ui';
 import { Gallery } from '@/components/ds/gallery';
@@ -20,7 +29,7 @@ export default function DesignSystem() {
   const dialog = useRef<HTMLDialogElement>(null);
   return (
     <div className="space-y-10">
-      <h1 className="text-2xl font-semibold tracking-tight">Design system</h1>
+      <h1 className="text-2xl font-semibold tracking-tight text-ink">Design system</h1>
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {colors.map((c) => (
           <div key={c} className="text-xs text-muted">
@@ -29,7 +38,7 @@ export default function DesignSystem() {
           </div>
         ))}
       </section>
-      <section className="space-y-2">
+      <section className="space-y-2 text-ink">
         <p className="text-3xl font-semibold tracking-tight">Page figure, 30px</p>
         <p className="text-2xl font-semibold tracking-tight">Page title, 24px</p>
         <p className="font-semibold">Section title, 16px</p>
@@ -47,14 +56,14 @@ export default function DesignSystem() {
         <dialog
           ref={dialog}
           aria-labelledby="dialog-title"
-          className="panel m-auto max-w-sm text-ink shadow-overlay backdrop:bg-black/40"
+          className={`${panelClass} m-auto max-w-sm text-ink shadow-overlay backdrop:bg-black/40`}
         >
           <h2 id="dialog-title" className="font-semibold">
             Publish Front desk?
           </h2>
           <p className="my-3 text-sm text-muted">This is a preview. Nothing will be published.</p>
           <form method="dialog">
-            <button className="btn btn-secondary">Close</button>
+            <button className={buttonClass('secondary')}>Close</button>
           </form>
         </dialog>
       </section>
@@ -75,10 +84,10 @@ export default function DesignSystem() {
       </section>
       <section className="grid gap-4 md:grid-cols-2">
         <AgentCard name="Front desk" purpose="Enquiries and booking requests" status="Published" />
-        <div className="panel">
+        <div className={panelClass}>
           <KnowledgeItem name="Room rates" progress={60} />
         </div>
-        <div className="panel">
+        <div className={panelClass}>
           <Transcript
             turns={[
               { speaker: 'Caller', text: 'Do you have a room on Friday?' },
@@ -89,7 +98,7 @@ export default function DesignSystem() {
             ]}
           />
         </div>
-        <div className="panel space-y-3">
+        <div className={`${panelClass} space-y-3`}>
           <Skeleton className="h-6 w-1/2" />
           <Skeleton />
           <Skeleton />
@@ -97,7 +106,7 @@ export default function DesignSystem() {
       </section>
       <Table
         columns={['Caller', 'Outcome']}
-        rows={[['Sample caller', 'Lead captured']]}
+        rows={[[ 'Sample caller', 'Lead captured' ]]}
         empty="No calls yet."
       />
       <EmptyState title="No numbers connected">Connect a number to receive calls.</EmptyState>

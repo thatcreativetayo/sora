@@ -12,9 +12,11 @@
   --brand: light-dark(#5a4bd1, #6c5cdc);
   --brand-ink: light-dark(#5243c4, #aea4ff);
 }
+
 :root[data-theme='light'] {
   color-scheme: light;
 }
+
 :root[data-theme='dark'] {
   color-scheme: dark;
 }
@@ -33,41 +35,4 @@
   --radius-control: 0.375rem;
   --radius-panel: 0.625rem;
   --shadow-overlay: 0 12px 32px rgb(0 0 0 / 0.18);
-}
-
-body {
-  background: var(--canvas);
-  color: var(--ink);
-  -webkit-font-smoothing: antialiased;
-}
-:focus-visible {
-  outline: 2px solid var(--brand-ink);
-  outline-offset: 2px;
-}
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation: none !important;
-    transition: none !important;
-  }
-}
-
-@layer components {
-  .btn {
-    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-control border border-transparent px-4 text-sm font-medium transition hover:brightness-95 active:brightness-90 disabled:cursor-not-allowed disabled:opacity-50;
-  }
-  .btn-primary {
-    @apply bg-accent text-white;
-  }
-  .btn-secondary {
-    @apply border-control bg-surface text-ink;
-  }
-  .btn-quiet {
-    @apply text-muted hover:bg-sunken;
-  }
-  .field {
-    @apply mt-1.5 min-h-11 w-full rounded-control border border-control bg-surface px-3 py-2 text-sm font-normal disabled:opacity-50 aria-invalid:border-2 aria-invalid:border-ink;
-  }
-  .panel {
-    @apply rounded-panel border border-line bg-surface p-5;
-  }
 }

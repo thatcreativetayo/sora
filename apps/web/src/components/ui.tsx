@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { fieldClass } from './ds/core';
 
 export function Table({
   columns,
@@ -39,7 +40,7 @@ export function Table({
           placeholder="Search"
           value={query}
           onChange={(e) => search(e.target.value)}
-          className="field mt-0 max-w-64"
+          className={`${fieldClass} mt-0 max-w-64`}
         />
         <p role="status" className="text-sm text-muted">
           {shown.length} of {rows.length}
@@ -56,7 +57,7 @@ export function Table({
               >
                 <button
                   type="button"
-                  className="min-h-11 font-medium"
+                  className="min-h-11 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink"
                   onClick={() => setSort({ col: i, dir: sort.col === i ? -sort.dir : 1 })}
                 >
                   {c} {sort.col === i && <span aria-hidden>{sort.dir > 0 ? '↑' : '↓'}</span>}
@@ -71,7 +72,7 @@ export function Table({
               {row.map((cell, i) => (
                 <td
                   key={i}
-                  className={`py-3.5 pr-4 ${hide(i)} ${i ? 'text-muted' : 'font-medium'}`}
+                  className={`py-3.5 pr-4 ${hide(i)} ${i ? 'text-muted' : 'font-medium text-ink'}`}
                 >
                   {cell}
                 </td>
@@ -81,9 +82,9 @@ export function Table({
         </tbody>
       </table>
       {!shown.length && (
-        <p className="py-6 text-center text-sm">
+        <p className="py-6 text-center text-sm text-ink">
           No matches for “{query}”.{' '}
-          <button type="button" className="btn btn-quiet underline" onClick={() => search('')}>
+          <button type="button" className="font-medium underline" onClick={() => search('')}>
             Reset search
           </button>
         </p>
