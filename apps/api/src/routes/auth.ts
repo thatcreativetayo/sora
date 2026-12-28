@@ -20,12 +20,22 @@ import { UserModel } from '../models/user.js';
 
 const registerSchema = z.object({
   displayName: z.string().trim().min(2).max(80),
-  email: z.string().trim().email().max(254).transform((value) => value.toLowerCase()),
+  email: z
+    .string()
+    .trim()
+    .email()
+    .max(254)
+    .transform((value) => value.toLowerCase()),
   password: z.string().min(12).max(128),
 });
 
 const loginSchema = z.object({
-  email: z.string().trim().email().max(254).transform((value) => value.toLowerCase()),
+  email: z
+    .string()
+    .trim()
+    .email()
+    .max(254)
+    .transform((value) => value.toLowerCase()),
   password: z.string().min(1).max(128),
 });
 
@@ -34,7 +44,12 @@ function publicUser(user: { id: string; displayName: string; email: string }) {
 }
 
 function isDuplicateKeyError(error: unknown): boolean {
-  return typeof error === 'object' && error !== null && 'code' in error && error.code === 11000;
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    error.code === 11000
+  );
 }
 
 async function startSession(userId: string): Promise<string> {
@@ -78,7 +93,11 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
     const body = parseWithSchema(loginSchema, request.body);
     const user = await UserModel.findOne({ email: body.email }).select('+passwordHash');
 
-    if (!user || user.status !== 'active' || !(await verifyPassword(body.password, user.passwordHash))) {
+    if (
+      !user ||
+      user.status !== 'active' ||
+      !(await verifyPassword(body.password, user.passwordHash))
+    ) {
       throw new AppError(401, 'INVALID_CREDENTIALS', 'Email or password is incorrect.');
     }
 
