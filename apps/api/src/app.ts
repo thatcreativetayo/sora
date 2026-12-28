@@ -1,6 +1,7 @@
 import Fastify, { type FastifyError } from 'fastify';
 import cors from '@fastify/cors';
 import { env } from './config/env.js';
+import { authRoutes } from './routes/auth.js';
 import { healthRoutes } from './routes/health.js';
 
 export function buildApp() {
@@ -14,6 +15,7 @@ export function buildApp() {
 
   app.register(cors, { origin: env.WEB_ORIGIN, credentials: true });
   app.register(healthRoutes);
+  app.register(authRoutes);
 
   app.setNotFoundHandler(async (_request, reply) =>
     reply.code(404).send({
