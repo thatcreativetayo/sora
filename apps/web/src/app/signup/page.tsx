@@ -77,16 +77,29 @@ export default function SignupPage() {
           />
           <p className="text-xs text-muted">Use at least 12 characters.</p>
           {error && (
-            <p role="alert" className="rounded-control border border-control bg-sunken p-3 text-sm text-ink">
+            <p
+              role="alert"
+              className="rounded-control border border-control bg-sunken p-3 text-sm text-ink"
+            >
               {error}
             </p>
           )}
-          <Button type="submit" loading={loading} disabled={!displayName.trim() || !email.trim() || password.length < 12} className="w-full">
+          <Button
+            type="submit"
+            loading={loading}
+            disabled={
+              !displayName.trim() || !email.trim() || password.length < 12
+            }
+            className="w-full"
+          >
             Create account
           </Button>
         </form>
         <p className="mt-5 text-sm text-muted">
-          Already have an account? <TextLink href="/login" className="text-ink underline underline-offset-4">Sign in</TextLink>
+          Already have an account?{' '}
+          <TextLink href="/login" className="text-ink underline underline-offset-4">
+            Sign in
+          </TextLink>
         </p>
       </div>
     </main>
