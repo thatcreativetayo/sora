@@ -2,8 +2,17 @@ import mongoose, { type InferSchemaType } from 'mongoose';
 
 const sessionSchema = new mongoose.Schema(
   {
-    userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-    tokenHash: { type: String, required: true, unique: true, select: false },
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+    },
+    tokenHash: {
+      type: String,
+      required: true,
+      unique: true,
+      select: false,
+    },
     expiresAt: { type: Date, required: true },
     lastSeenAt: { type: Date, required: true, default: Date.now },
   },
