@@ -24,4 +24,5 @@ sessionSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 export type Session = InferSchemaType<typeof sessionSchema>;
 export const SessionModel =
-  mongoose.models.Session ?? mongoose.model('Session', sessionSchema);
+  (mongoose.models.Session as mongoose.Model<Session> | undefined) ??
+  mongoose.model<Session>('Session', sessionSchema);
