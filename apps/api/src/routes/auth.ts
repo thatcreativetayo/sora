@@ -1,12 +1,22 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
+import { getCurrentUser } from '../auth/current-user.js';
+import {
+  expiredSessionCookie,
+  readSessionCookie,
+  sessionCookie,
+  SESSION_TTL_MS,
+} from '../auth/cookies.js';
+import {
+  createSessionToken,
+  hashPassword,
+  hashSessionToken,
+  verifyPassword,
+} from '../auth/security.js';
 import { AppError } from '../lib/errors.js';
 import { parseWithSchema } from '../lib/validation.js';
 import { SessionModel } from '../models/session.js';
 import { UserModel } from '../models/user.js';
-import { getCurrentUser } from '../auth/current-user.js';
-import { expiredSessionCookie, SESSION_TTL_MS, sessionCookie } from '../auth/cookies.js';
-import { createSessionToken, hashPassword, hashSessionToken, verifyPassword } from '../auth/security.js';
 
 const registerSchema = z.object({
   displayName: z.string().trim().min(2).max(80),
@@ -23,6 +33,10 @@ function publicUser(user: { id: string; displayName: string; email: string }) {
   return { id: user.id, displayName: user.displayName, email: user.email };
 }
 
+function isDuplicateKeyError(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && 'code' in error && error.code === 11000;
+}
+
 async function startSession(userId: string): Promise<string> {
   const token = createSessionToken();
   await SessionModel.create({
@@ -37,16 +51,25 @@ async function startSession(userId: string): Promise<string> {
 export async function authRoutes(app: FastifyInstance): Promise<void> {
   app.post('/v1/auth/register', async (request, reply) => {
     const body = parseWithSchema(registerSchema, request.body);
-    const existing = await UserModel.exists({ email: body.email });
-    if (existing) throw new AppError(409, 'EMAIL_IN_USE', 'An account with this email already exists.');
+    if (await UserModel.exists({ email: body.email })) {
+      throw new AppError(409, 'EMAIL_IN_USE', 'An account with this email already exists.');
+    }
 
-    const user = await UserModel.create({
-      displayName: body.displayName,
-      email: body.email,
-      passwordHash: await hashPassword(body.password),
-    });
+    let user;
+    try {
+      user = await UserModel.create({
+        displayName: body.displayName,
+        email: body.email,
+        passwordHash: await hashPassword(body.password),
+      });
+    } catch (error) {
+      if (isDuplicateKeyError(error)) {
+        throw new AppError(409, 'EMAIL_IN_USE', 'An account with this email already exists.');
+      }
+      throw error;
+    }
+
     const token = await startSession(user.id);
-
     reply.header('set-cookie', sessionCookie(token));
     return reply.code(201).send({ user: publicUser(user) });
   });
@@ -65,13 +88,8 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
   });
 
   app.post('/v1/auth/logout', async (request, reply) => {
-    const token = request.headers.cookie
-      ?.split(';')
-      .map((part) => part.trim())
-      .find((part) => part.startsWith('sora_session='))
-      ?.slice('sora_session='.length);
-
-    if (token) await SessionModel.deleteOne({ tokenHash: hashSessionToken(decodeURIComponent(token)) });
+    const token = readSessionCookie(request.headers.cookie);
+    if (token) await SessionModel.deleteOne({ tokenHash: hashSessionToken(token) });
     reply.header('set-cookie', expiredSessionCookie());
     return { success: true };
   });
