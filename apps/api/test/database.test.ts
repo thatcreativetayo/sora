@@ -1,16 +1,18 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { after, test } from 'node:test';
-import mongoose from 'mongoose';
-import { getMongoUri, isDatabaseConnected } from '../src/plugins/database.js';
-import { createModelIndexes, WorkspaceModel } from '../src/models/index.js';
+import {
+  connectDatabase,
+  disconnectDatabase,
+  getMongoUri,
+  isDatabaseConnected,
+} from '../src/plugins/database.js';
+import { WorkspaceModel } from '../src/models/index.js';
 
 const mongoUri = process.env.MONGODB_TEST_URI;
 
 after(async () => {
-  if (mongoose.connection.readyState !== 0) {
-    await mongoose.disconnect();
-  }
+  await disconnectDatabase();
 });
 
 test('database configuration fails with a clear message when the URI is missing', () => {
@@ -22,11 +24,11 @@ test('database reports disconnected before a connection is established', () => {
 });
 
 test(
-  'MongoDB can create indexes and persist a workspace document',
+  'MongoDB connects, creates indexes, and persists a workspace document',
   { skip: !mongoUri },
   async () => {
-    await mongoose.connect(mongoUri!, { autoIndex: false });
-    await createModelIndexes();
+    await connectDatabase(mongoUri);
+    assert.equal(isDatabaseConnected(), true);
 
     const slug = `day-one-${randomUUID()}`;
 
@@ -42,8 +44,6 @@ test(
       assert.equal(stored.name, 'Day One Integration Test');
       assert.equal(stored.slug, slug);
       assert.equal(stored.status, 'active');
-
-      await WorkspaceModel.deleteOne({ _id: created._id });
     } finally {
       await WorkspaceModel.deleteOne({ slug });
     }
