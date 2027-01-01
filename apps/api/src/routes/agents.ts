@@ -9,8 +9,8 @@ import { AgentModel } from '../models/agent.js';
 
 const windowSchema = z.object({
   day: z.number().int().min(0).max(6),
-  start: z.string().regex(/^([01]\\d|2[0-3]):[0-5]\\d$/),
-  end: z.string().regex(/^([01]\\d|2[0-3]):[0-5]\\d$/),
+  start: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+  end: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
 }).refine((value) => value.start < value.end, { message: 'End time must be later than start time.' });
 
 const configSchema = z.object({
