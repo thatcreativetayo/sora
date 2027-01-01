@@ -20,7 +20,9 @@ export default function NewAgentPage() {
   const [form, setForm] = useState(initial);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const set = (key: keyof typeof initial, value: string) => setForm((current) => ({ ...current, [key]: value }));
+  function set<K extends keyof typeof initial>(key: K, value: (typeof initial)[K]) {
+    setForm((current) => ({ ...current, [key]: value }));
+  }
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
