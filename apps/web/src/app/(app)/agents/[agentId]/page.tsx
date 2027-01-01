@@ -78,7 +78,9 @@ export default function AgentDetailPage() {
 
   if (loading) return <p className="text-sm text-muted">Loading agent…</p>;
   if (!agent || !form) return <p role="alert" className="text-sm text-ink">{error || 'Agent not found.'}</p>;
-  const set = (key: keyof Config, value: string) => setForm((current) => current ? { ...current, [key]: value } : current);
+  function set(key: Exclude<keyof Config, 'businessHours'>, value: string) {
+    setForm((current) => (current ? { ...current, [key]: value } : current));
+  }
 
   return <form onSubmit={save} className="max-w-3xl space-y-6">
     <div className="flex flex-wrap items-start justify-between gap-4">
