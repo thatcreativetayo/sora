@@ -6,6 +6,7 @@ import { requireWorkspaceAccess } from '../auth/workspace-access.js';
 import { AppError } from '../lib/errors.js';
 import { parseWithSchema } from '../lib/validation.js';
 import { AgentModel } from '../models/agent.js';
+import { resolvePublishedAgent } from '../services/agents.js';
 
 const windowSchema = z.object({
   day: z.number().int().min(0).max(6),
@@ -141,15 +142,6 @@ export async function agentRoutes(app: FastifyInstance): Promise<void> {
   app.get('/v1/workspaces/:workspaceId/agents/:agentId/published', async (request) => {
     const params = parseWithSchema(agentParams, request.params);
     await authorize(request, params.workspaceId);
-    const agent = await findAgent(params.workspaceId, params.agentId);
-    if (!agent.publishedVersion || agent.status !== 'published') {
-      throw new AppError(409, 'AGENT_NOT_PUBLISHED', 'This agent does not have an active published version.');
-    }
-    return {
-      agentId: String(agent._id),
-      version: agent.publishedVersion.version,
-      config: agent.publishedVersion.config,
-      publishedAt: agent.publishedVersion.publishedAt,
-    };
+    return resolvePublishedAgent(params.workspaceId, params.agentId);
   });
 }
