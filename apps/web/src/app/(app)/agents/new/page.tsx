@@ -85,6 +85,15 @@ export default function NewAgentPage() {
         <Select label="After-hours behaviour" options={['message', 'handoff', 'voicemail']} value={form.afterHoursBehavior} onChange={(e) => set('afterHoursBehavior', e.target.value)} />
         <Textarea label="After-hours message" value={form.afterHoursMessage} onChange={(e) => set('afterHoursMessage', e.target.value)} />
       </section>
+      <section className={`${panelClass} space-y-3`}>
+        <div><h2 className="font-semibold text-ink">Configuration preview</h2><p className="mt-1 text-sm text-muted">A text preview of the opening experience. Live audio preview becomes available with the voice connection.</p></div>
+        <div className="rounded-control bg-sunken p-4">
+          <p className="text-xs text-muted">AGENT GREETING</p>
+          <p className="mt-2 text-sm leading-6 text-ink">{form.greeting || 'Your greeting will appear here.'}</p>
+          <p className="mt-4 text-xs text-muted">{form.tone} tone · {form.language} · {form.voice} voice</p>
+        </div>
+        <p className="text-sm text-muted">Fallback: {form.fallbackMessage || 'Add a fallback message.'}</p>
+      </section>
       {error && <p role="alert" className="rounded-control border border-control bg-sunken p-3 text-sm text-ink">{error}</p>}
       <div className="flex items-center justify-between gap-4">
         <p className="text-xs text-muted">Saved as a draft. Publishing is a separate step.</p>
