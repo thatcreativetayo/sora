@@ -59,6 +59,8 @@ export default function AgentDetailPage() {
   async function publish() {
     setSaving(true); setError(''); setNotice('');
     try {
+      if (!form) return;
+      await request('', 'PATCH', form);
       const result = await request('/publish', 'POST');
       setAgent(result.agent); setForm(result.agent.config); setNotice(`Published version ${result.agent.version}.`);
     } catch (caught) { setError(caught instanceof Error ? caught.message : 'Could not publish agent.'); }
