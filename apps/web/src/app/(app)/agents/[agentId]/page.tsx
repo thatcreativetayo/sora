@@ -115,6 +115,15 @@ export default function AgentDetailPage() {
       <Select label="After-hours behaviour" options={['message', 'handoff', 'voicemail']} value={form.afterHoursBehavior} onChange={(e) => set('afterHoursBehavior', e.target.value)} />
       <Textarea label="After-hours message" value={form.afterHoursMessage} onChange={(e) => set('afterHoursMessage', e.target.value)} />
     </section>
+    <section className={`${panelClass} space-y-3`}>
+      <div><h2 className="font-semibold text-ink">Configuration preview</h2><p className="mt-1 text-sm text-muted">Text preview of the current greeting and voice settings. Live audio preview will be available with the voice connection.</p></div>
+      <div className="rounded-control bg-sunken p-4">
+        <p className="text-xs text-muted">AGENT GREETING</p>
+        <p className="mt-2 text-sm leading-6 text-ink">{form.greeting}</p>
+        <p className="mt-4 text-xs text-muted">{form.tone} tone · {form.language} · {form.voice} voice</p>
+      </div>
+      <p className="text-sm text-muted">Fallback: {form.fallbackMessage}</p>
+    </section>
     {error && <p role="alert" className="rounded-control border border-control bg-sunken p-3 text-sm text-ink">{error}</p>}
     {notice && <p role="status" className="text-sm text-muted">{notice}</p>}
     <div className="flex flex-wrap items-center justify-between gap-3">
