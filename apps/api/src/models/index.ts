@@ -1,21 +1,18 @@
+import { AgentModel } from './agent.js';
 import { MembershipModel } from './membership.js';
 import { OfferingModel } from './offering.js';
 import { SessionModel } from './session.js';
 import { UserModel } from './user.js';
 import { WorkspaceModel } from './workspace.js';
 
-export { MembershipModel, OfferingModel, SessionModel, UserModel, WorkspaceModel };
+export { AgentModel, MembershipModel, OfferingModel, SessionModel, UserModel, WorkspaceModel };
+export type { Agent } from './agent.js';
 export type { Membership } from './membership.js';
 export type { Offering } from './offering.js';
 export type { Session } from './session.js';
 export type { User } from './user.js';
 export type { Workspace } from './workspace.js';
 
-/**
- * Create declared indexes explicitly after connecting.
- * This keeps index creation predictable in production and avoids
- * relying on Mongoose's automatic background index management.
- */
 export async function createModelIndexes(): Promise<void> {
   await Promise.all([
     WorkspaceModel.createIndexes(),
@@ -23,5 +20,6 @@ export async function createModelIndexes(): Promise<void> {
     SessionModel.createIndexes(),
     MembershipModel.createIndexes(),
     OfferingModel.createIndexes(),
+    AgentModel.createIndexes(),
   ]);
 }
