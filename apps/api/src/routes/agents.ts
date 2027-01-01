@@ -23,7 +23,14 @@ const configSchema = z.object({
   fallbackMessage: z.string().trim().min(2).max(1000),
   voice: z.string().trim().min(1).max(80).default('default'),
   language: z.string().trim().min(2).max(35).default('en-US'),
-  timezone: z.string().trim().min(1).max(64).default('UTC'),
+  timezone: z.string().trim().min(1).max(64).default('UTC').refine((value) => {
+    try {
+      Intl.DateTimeFormat('en-US', { timeZone: value });
+      return true;
+    } catch {
+      return false;
+    }
+  }, { message: 'Use a valid IANA timezone.' }),
   businessHours: z.array(windowSchema).max(70).default([]),
   afterHoursBehavior: z.enum(['message', 'handoff', 'voicemail']).default('message'),
   afterHoursMessage: z.string().trim().max(1000).default(''),
