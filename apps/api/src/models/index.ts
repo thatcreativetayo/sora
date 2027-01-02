@@ -4,6 +4,8 @@ import { SessionModel } from './session.js';
 import { UserModel } from './user.js';
 import { WorkspaceModel } from './workspace.js';
 
+import { voiceModels } from './voice.js';
+
 export { MembershipModel, OfferingModel, SessionModel, UserModel, WorkspaceModel };
 export type { Membership } from './membership.js';
 export type { Offering } from './offering.js';
@@ -18,6 +20,7 @@ export type { Workspace } from './workspace.js';
  */
 export async function createModelIndexes(): Promise<void> {
   await Promise.all([
+    ...voiceModels.map((m) => m.createIndexes()),
     WorkspaceModel.createIndexes(),
     UserModel.createIndexes(),
     SessionModel.createIndexes(),

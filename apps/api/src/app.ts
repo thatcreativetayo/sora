@@ -5,6 +5,7 @@ import { authRoutes } from './routes/auth.js';
 import { healthRoutes } from './routes/health.js';
 import { offeringRoutes } from './routes/offerings.js';
 import { workspaceRoutes } from './routes/workspaces.js';
+import { voiceRoutes } from './voice/routes.js';
 
 export function buildApp() {
   const app = Fastify({
@@ -23,6 +24,7 @@ export function buildApp() {
   app.register(authRoutes);
   app.register(workspaceRoutes);
   app.register(offeringRoutes);
+  app.register(voiceRoutes);
 
   app.setNotFoundHandler(async (_request, reply) =>
     reply.code(404).send({

@@ -2,9 +2,8 @@
 
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { Button, panelClass, TextField, TextLink } from '@/components/ds/core';
-
-const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
+import { Button, TextField, TextLink } from '@/components/ds/core';
+import { AuthShell, apiUrl, FormError } from '@/components/auth-shell';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -12,6 +11,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [show, setShow] = useState(false);
 
   async function login(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -55,54 +55,44 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-5 py-12">
-      <a href="/" className="mb-10 text-sm font-semibold text-ink">
-        Sora
-      </a>
-      <div className={panelClass}>
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">Welcome back</h1>
-        <p className="mt-2 text-sm text-muted">Sign in to manage your business phone agents.</p>
-        <form onSubmit={login} className="mt-6 space-y-4">
-          <TextField
-            label="Email"
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            required
+    <AuthShell title="Sign in">
+      <form onSubmit={login} className="space-y-4">
+        <TextField
+          label="Email"
+          type="email"
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
+        <TextField
+          label="Password"
+          type={show ? 'text' : 'password'}
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+        />
+        <label className="flex min-h-11 items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            className="size-4 accent-accent"
+            checked={show}
+            onChange={(e) => setShow(e.target.checked)}
           />
-          <TextField
-            label="Password"
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            required
-          />
-          {error && (
-            <p
-              role="alert"
-              className="rounded-control border border-control bg-sunken p-3 text-sm text-ink"
-            >
-              {error}
-            </p>
-          )}
-          <Button
-            type="submit"
-            loading={loading}
-            disabled={!email.trim() || !password}
-            className="w-full"
-          >
-            Sign in
-          </Button>
-        </form>
-        <p className="mt-5 text-sm text-muted">
-          New to Sora?{' '}
-          <TextLink href="/signup" className="text-ink underline underline-offset-4">
-            Create an account
-          </TextLink>
-        </p>
-      </div>
-    </main>
+          Show password
+        </label>
+        <FormError>{error}</FormError>
+        <Button type="submit" loading={loading} className="w-full">
+          Sign in
+        </Button>
+      </form>
+      <p className="mt-6 text-sm text-muted">
+        No account?{' '}
+        <TextLink href="/signup" className="text-ink underline underline-offset-4">
+          Create one
+        </TextLink>
+      </p>
+    </AuthShell>
   );
 }

@@ -1,9 +1,10 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { Button, panelClass, TextField } from '@/components/ds/core';
+import { Button, TextField } from '@/components/ds/core';
 import { Select } from '@/components/ds/forms';
+import { api, AuthShell, apiUrl, FormError } from '@/components/auth-shell';
 
 type BusinessType = 'store' | 'hospitality';
 
@@ -12,10 +13,18 @@ const industries: Record<BusinessType, string[]> = {
   hospitality: ['Hotel', 'Restaurant', 'Airport', 'Event venue', 'Coworking', 'Travel', 'Other'],
 };
 
-const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
+const steps = ['Choose your business type', 'Name your business', 'Add contact details'];
+const types: [BusinessType, string, string][] = [
+  ['store', 'Store', 'Products, orders, delivery and pickup.'],
+  ['hospitality', 'Hospitality', 'Rooms, tables and reservations.'],
+];
 
 export default function OnboardingPage() {
   const router = useRouter();
+  const [step, setStep] = useState(0);
+  useEffect(() => {
+    api('/v1/auth/me').catch((e) => e.status === 401 && router.replace('/login'));
+  }, [router]);
   const [businessType, setBusinessType] = useState<BusinessType>('store');
   const [name, setName] = useState('');
   const [industry, setIndustry] = useState('Retail');
@@ -70,114 +79,103 @@ export default function OnboardingPage() {
     }
   }
 
+  function submit(event: FormEvent<HTMLFormElement>) {
+    if (step === steps.length - 1) return void createWorkspace(event);
+    event.preventDefault();
+    setStep(step + 1);
+  }
+
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col justify-center px-5 py-12">
-      <a href="/" className="mb-10 text-sm font-semibold text-ink">
-        Sora
-      </a>
-      <div className="max-w-xl">
-        <p className="text-sm text-muted">Workspace setup · 1 of 1</p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-ink">
-          What kind of business are we setting up?
-        </h1>
-        <p className="mt-3 text-sm leading-6 text-muted">
-          Sora adapts its tools and call workflows to how your business operates. You can configure
-          the details later.
-        </p>
-      </div>
-
-      <form onSubmit={createWorkspace} className="mt-8 space-y-6">
-        <div className="grid gap-3 sm:grid-cols-2">
-          <button
-            type="button"
-            aria-pressed={businessType === 'store'}
-            onClick={() => chooseBusinessType('store')}
-            className={`${panelClass} text-left transition-colors ${
-              businessType === 'store' ? 'border-accent/50 bg-accent/5' : 'hover:bg-sunken'
-            }`}
-          >
-            <span className="text-sm font-semibold text-ink">Store</span>
-            <span className="mt-2 block text-sm leading-5 text-muted">
-              Products, orders, delivery and pickup.
-            </span>
-          </button>
-          <button
-            type="button"
-            aria-pressed={businessType === 'hospitality'}
-            onClick={() => chooseBusinessType('hospitality')}
-            className={`${panelClass} text-left transition-colors ${
-              businessType === 'hospitality' ? 'border-accent/50 bg-accent/5' : 'hover:bg-sunken'
-            }`}
-          >
-            <span className="text-sm font-semibold text-ink">Hospitality</span>
-            <span className="mt-2 block text-sm leading-5 text-muted">
-              Rooms, tables, services and reservations.
-            </span>
-          </button>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <TextField
-            label="Business name"
-            placeholder="Northstar"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            required
-            minLength={2}
-            maxLength={120}
-          />
-          <Select
-            label="Industry"
-            options={industries[businessType]}
-            value={industry}
-            onChange={(event) => setIndustry(event.target.value)}
-          />
-          <TextField
-            label="Timezone"
-            value={timezone}
-            onChange={(event) => setTimezone(event.target.value)}
-            required
-          />
-          <TextField
-            label="Contact email"
-            type="email"
-            placeholder="hello@business.com"
-            value={contactEmail}
-            onChange={(event) => setContactEmail(event.target.value)}
-          />
-          <TextField
-            label="Phone number"
-            type="tel"
-            placeholder="+1 555 000 0000"
-            value={phone}
-            onChange={(event) => setPhone(event.target.value)}
-          />
-          <TextField
-            label="Business address"
-            placeholder="Street, city"
-            value={address}
-            onChange={(event) => setAddress(event.target.value)}
-          />
-        </div>
-
-        {error && (
-          <p
-            role="alert"
-            className="rounded-control border border-control bg-sunken p-3 text-sm text-ink"
-          >
-            {error}
-          </p>
+    <AuthShell title={steps[step]!}>
+      <p role="status" className="-mt-6 mb-6 text-sm text-muted">
+        Step {step + 1} of {steps.length}
+      </p>
+      <form onSubmit={submit} className="space-y-4">
+        {step === 0 && (
+          <fieldset className="divide-y divide-line">
+            <legend className="sr-only">Business type</legend>
+            {types.map(([value, label, detail]) => (
+              <label key={value} className="flex cursor-pointer gap-3 py-4">
+                <input
+                  type="radio"
+                  name="type"
+                  className="mt-1 size-4 accent-accent"
+                  checked={businessType === value}
+                  onChange={() => chooseBusinessType(value)}
+                />
+                <span>
+                  <span className="block font-medium">{label}</span>
+                  <span className="text-sm text-muted">{detail}</span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
         )}
-
-        <div className="flex items-center justify-between gap-4">
-          <p className="max-w-sm text-xs leading-5 text-muted">
-            You can add products, resource tiers, availability and call-handling rules next.
-          </p>
-          <Button type="submit" loading={loading} disabled={!name.trim() || !timezone.trim()}>
-            Create workspace
+        {step === 1 && (
+          <>
+            <TextField
+              key="name"
+              label="Business name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+              minLength={2}
+              maxLength={120}
+            />
+            <Select
+              label="Industry"
+              options={industries[businessType]}
+              value={industry}
+              onChange={(e) => setIndustry(e.target.value)}
+            />
+            <TextField
+              key="timezone"
+              label="Timezone"
+              value={timezone}
+              onChange={(e) => setTimezone(e.target.value)}
+              required
+            />
+          </>
+        )}
+        {step === 2 && (
+          <>
+            <p className="text-sm text-muted">Optional. Your agent can share these with callers.</p>
+            <TextField
+              key="email"
+              label="Contact email"
+              type="email"
+              value={contactEmail}
+              onChange={(e) => setContactEmail(e.target.value)}
+            />
+            <TextField
+              key="phone"
+              label="Phone number"
+              type="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+            />
+            <TextField
+              key="address"
+              label="Business address"
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+            />
+          </>
+        )}
+        <FormError>{error}</FormError>
+        <div className="flex justify-between gap-3 pt-4">
+          {step > 0 ? (
+            <Button variant="secondary" onClick={() => setStep(step - 1)}>
+              Back
+            </Button>
+          ) : (
+            <span />
+          )}
+          <Button type="submit" loading={loading}>
+            {step === steps.length - 1 ? 'Create workspace' : 'Continue'}
           </Button>
         </div>
       </form>
-    </main>
+    </AuthShell>
   );
 }
