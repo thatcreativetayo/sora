@@ -15,6 +15,7 @@ export type { Workspace } from './workspace.js';
 
 export async function createModelIndexes(): Promise<void> {
   await Promise.all([
+    ...voiceModels.map((m) => m.createIndexes()),
     WorkspaceModel.createIndexes(),
     UserModel.createIndexes(),
     SessionModel.createIndexes(),

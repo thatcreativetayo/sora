@@ -6,6 +6,7 @@ import { agentRoutes } from './routes/agents.js';
 import { healthRoutes } from './routes/health.js';
 import { offeringRoutes } from './routes/offerings.js';
 import { workspaceRoutes } from './routes/workspaces.js';
+import { voiceRoutes } from './voice/routes.js';
 
 export function buildApp() {
   const app = Fastify({
